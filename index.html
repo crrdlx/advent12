@@ -81,6 +81,9 @@ OTHER THINGS YOU CAN EDIT (all in the script)
   GIFTS   the twelve-days gift names shown on Days 1 to 12.
   PAL     the house colors.
   Title and footer: the h1 and footer tags in the page body.
+  Menu and About: the hamburger menu (top-left) opens the About popup. Its
+          text lives in the dialog with id="about" and the devotions link is
+          in the menu panel and at the end of that popup.
 
 DEPLOYING
   GitHub repo with index.html at the top level (plus media/ if used).
@@ -636,6 +639,100 @@ DEPLOYING
                 scroll-behavior: auto
             }
         }
+
+        /* menu + About */
+        main {
+            padding-top: 64px;
+        }
+
+        .menu {
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            z-index: 25;
+        }
+
+        .burger {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            border: 1px solid rgba(246, 196, 83, .5);
+            background: rgba(18, 24, 58, .78);
+            cursor: pointer;
+            display: grid;
+            place-content: center;
+            gap: 5px;
+        }
+
+        .burger span {
+            display: block;
+            width: 20px;
+            height: 2px;
+            background: var(--snow);
+            border-radius: 2px;
+        }
+
+        .burger:focus-visible,
+        .menu a:focus-visible,
+        .menu button:focus-visible {
+            outline: 3px solid var(--gold);
+            outline-offset: 2px;
+        }
+
+        .menu-panel {
+            margin-top: 8px;
+            min-width: 230px;
+            background: #fbf8f0;
+            color: var(--ink);
+            border-radius: 12px;
+            padding: 6px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+        }
+
+        .menu-panel[hidden] {
+            display: none;
+        }
+
+        .menu-panel button,
+        .menu-panel a {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 11px 14px;
+            border: 0;
+            background: none;
+            border-radius: 8px;
+            font: 600 1rem "Source Serif 4", Georgia, serif;
+            color: var(--ink);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .menu-panel button:hover,
+        .menu-panel a:hover {
+            background: #f1ead6;
+        }
+
+        .about h4 {
+            font: 700 1.15rem Fraunces, Georgia, serif;
+            margin: 1.4em 0 .3em;
+            color: var(--holly);
+        }
+
+        .about p {
+            line-height: 1.6;
+            margin: .5em 0;
+        }
+
+        .about blockquote {
+            margin: .8em 0;
+            font-size: 1.02rem;
+        }
+
+        .about a {
+            color: var(--holly);
+            font-weight: 600;
+        }
     </style>
 </head>
 
@@ -668,6 +765,73 @@ DEPLOYING
         <button id="tReset">Reset opened doors</button>
     </div>
     <div class="tip" id="tip" role="status"></div>
+    <nav class="menu" aria-label="Menu">
+        <button class="burger" id="menuBtn" aria-label="Menu" aria-expanded="false"
+            aria-controls="menuPanel"><span></span><span></span><span></span></button>
+        <div class="menu-panel" id="menuPanel" hidden>
+            <button type="button" id="openAbout">About this calendar</button>
+            <a href="https://wels.net/dev-daily/" target="_blank" rel="noopener">Daily devotions (opens in a new
+                tab)</a>
+        </div>
+    </nav>
+    <dialog id="about">
+        <div class="card about">
+            <button class="close" aria-label="Close" onclick="about.close()">×</button>
+            <h3>About this calendar</h3>
+
+            <p>This calendar is a little village of 37 doors, made as a Christmas gift. Twenty-four doors count down
+                Advent
+                (December 1–24), then Christmas Day opens the twelve days of Christmas, which run through January 5, and
+                the last door opens on Epiphany, January 6.</p>
+            <p>Each door opens at midnight on its date, by the clock where you are. </p>
+
+            <h4>Christmas: God keeps his promise</h4>
+            <p>Christmas celebrates the birth of Jesus, God's own Son becoming a person like you and me. The Bible does
+                not present this as
+                a surprise. It is the keeping of a promise God made right after the fall into sin, when he said that the
+                woman's offspring would crush the serpent's head (Genesis 3:15). Through patriarchs, kings and prophets
+                he kept pointing ahead to the one who would come.</p>
+
+            <h4>Foretold by Isaiah</h4>
+            <p>About seven centuries before Bethlehem, the prophet Isaiah wrote of a child who would be God with us. He
+                foretold the sign of Immanuel (Isaiah 7:14), a shoot from the stem of Jesse, David's father (Isaiah
+                11:1), a voice in the wilderness preparing the way (Isaiah 40:3), and a suffering servant wounded for
+                our transgressions (Isaiah 53). Most of all he wrote:</p>
+            <blockquote>For unto us a child is born, unto us a son is given: and the government shall be upon his
+                shoulder: and his name shall be called Wonderful, Counsellor, The mighty God, The everlasting Father,
+                The Prince of Peace.<cite>Isaiah 9:6 (KJV)</cite></blockquote>
+            <p>Matthew explains that Isaiah's promise is fulfilled in Jesus' birth:</p>
+            <blockquote>Now all this was done, that it might be fulfilled which was spoken of the Lord by the prophet,
+                saying, Behold, a virgin shall be with child, and shall bring forth a son, and they shall call his name
+                Emmanuel, which being interpreted is, God with us.<cite>Matthew 1:22–23 (KJV)</cite></blockquote>
+
+            <h4>The fulfillment of the law</h4>
+            <p>God's law demands perfect holiness, a life without any sin, and none of us has met that requirement. So
+                the Son of God came
+                "made under the law" to redeem those under it (Galatians 4:4–5). Jesus said, "Think not that I am come
+                to destroy the law, or the prophets: I am not come to destroy, but to fulfil" (Matthew 5:17). He lived
+                the perfect life we could not live, and on the cross he bore the punishment our sins deserved. That is
+                why "Christ is the end of the law for righteousness to every one that believeth" (Romans 10:4).</p>
+            <p>After his resurrection Jesus showed his disciples that everything written about him in the law of Moses,
+                the prophets and the psalms had to be fulfilled (Luke 24:44). Christmas is where that rescue begins:
+                "the Word was made flesh, and dwelt among us" (John 1:14). It is God's plan from the beginning, and
+                forgiveness and life are his gift, received by faith and not earned.</p>
+
+            <h4>The Twelve Days of Christmas</h4>
+            <p>Christmas is a season, not a single day. Advent, from the Latin for "coming," is the weeks of
+                preparation. Then Christmas begins on December 25 and lasts twelve days, through January 5, the night
+                traditionally called Twelfth Night. In this calendar December 25 is Day 1 and January 5 is Day 12.</p>
+            <p>January 6 is Epiphany, meaning "appearing." It remembers the wise men who followed the star to worship
+                the child (Matthew 2), and Christ revealed to all the nations.</p>
+            <p>The song "The Twelve Days of Christmas" is an English carol, first printed in 1780. Its gifts, from the
+                partridge to the drummers, add up to 364. It's a fun way to keep the celebration going, so each of the
+                twelve days here names its gift.</p>
+
+            <h4>Keep reading</h4>
+            <p><a href="https://wels.net/dev-daily/" target="_blank" rel="noopener">Daily devotions from WELS</a> (opens
+                in a new tab) make a good companion for the season and the year ahead.</p>
+        </div>
+    </dialog>
     <dialog id="dlg">
         <div class="card" id="card"></div>
     </dialog>
@@ -919,6 +1083,17 @@ DEPLOYING
         const dlg = document.getElementById("dlg");
         dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close() });
         dlg.addEventListener("close", () => { dlg.querySelectorAll("iframe,video").forEach(x => x.remove()) });
+
+        /* ===== MENU + ABOUT ===== */
+        {
+            const mb = document.getElementById("menuBtn"), mp = document.getElementById("menuPanel"), ab = document.getElementById("about");
+            const menu = o => { mp.hidden = !o; mb.setAttribute("aria-expanded", String(o)) };
+            mb.onclick = e => { e.stopPropagation(); menu(mp.hidden) };
+            document.addEventListener("click", () => menu(false));
+            document.addEventListener("keydown", e => { if (e.key === "Escape") menu(false) });
+            document.getElementById("openAbout").onclick = () => { menu(false); ab.showModal(); ab.scrollTop = 0 };
+            ab.addEventListener("click", e => { if (e.target === ab) ab.close() });
+        }
 
         /* ===== TEST PANEL: add ?test=1 to the URL to show it ===== */
         if (q.has("test") || TEST.all || TEST.date) {
