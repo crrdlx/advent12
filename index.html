@@ -806,7 +806,8 @@ DEPLOYING
             </g>
             <path d="M0 275 C200 255 420 270 620 268 C820 266 1000 252 1200 270 L1200 300 L0 300Z" fill="#e9eef8"/>
             <use href="#pine" transform="translate(55 294) scale(1.5)" style="--g:#1f4a3d"/><use href="#pine" transform="translate(150 290) scale(1.15)" style="--g:#1f4a3d"/><use href="#pine" transform="translate(1150 294) scale(1.5)" style="--g:#1f4a3d"/><use href="#pine" transform="translate(1055 291) scale(1.2)" style="--g:#1f4a3d"/><use href="#pine" transform="translate(1190 296) scale(1.15)" style="--g:#1f4a3d"/><use href="#pine" transform="translate(520 296) scale(0.8)" style="--g:#1f4a3d"/><use href="#pine" transform="translate(590 296) scale(0.6)" style="--g:#1f4a3d"/>
-                    <g transform="translate(395 290) scale(.5)">
+                    <g id="props"></g>
+            <g id="dog" transform="translate(395 290) scale(.5)">
                 <ellipse cx="-4" cy="1" rx="44" ry="4.5" fill="#b9c7e6" opacity=".85"/>
                 <use href="#labshape" style="fill:#59608a;stroke:#59608a;stroke-width:3;stroke-linejoin:round"/>
                 <use href="#labshape" style="fill:#14151b"/>
@@ -819,6 +820,7 @@ DEPLOYING
                 <path d="M33 -55 C38 -53.5 43 -54 47 -55.5" stroke="#3a3d52" stroke-width="1" fill="none" stroke-linecap="round"/>
                 <path d="M19 -71 C11 -70 8 -58 12 -52 C17 -52 22 -59 23 -67Z" fill="#0b0c10" stroke="#3a3d52" stroke-width=".8" stroke-linejoin="round"/>
             </g>
+            <g id="propsF"></g>
         </svg>
     </div>
     <div class="testbar" id="tb"><b>Test mode</b>
@@ -1074,6 +1076,7 @@ DEPLOYING
             };
             set("cdX", "lbX", x, "until Christmas", "Merry Christmas!");
             set("cdE", "lbE", e, "until Epiphany", "Epiphany: the star arrives");
+            window.dogDay && window.dogDay();
         }
         refresh(); setInterval(refresh, 60000);
 
@@ -1168,6 +1171,124 @@ DEPLOYING
             td.onchange = () => { TEST.date = td.value; refresh() };
             document.getElementById("tReset").onclick = () => { seen = {}; cache = {}; try { localStorage.removeItem("advent-" + Y); localStorage.removeItem("advent-media-" + Y) } catch (e) { } refresh() };
         }
+
+        /* ===== DOG OF THE DAY: a new spot and a new trick for every door =====
+           Add ?dog=N to the URL (N = 1 to 37) to preview any day's trick.
+           To add a trick: add an entry to ACTS below and put its name in ORDER. */
+        (function () {
+            const NS = "http://www.w3.org/2000/svg", PR = document.getElementById("props"), PF = document.getElementById("propsF"), D = document.getElementById("dog");
+            const sn = Math.sin, ab = Math.abs, cl = (v, a, b) => Math.min(b, Math.max(a, v)), lr = (a, b, t) => a + (b - a) * t, ez = t => t * t * (3 - 2 * t);
+            const s = y => Math.max(.15, .5 * (y - 150) / 142);            // depth: higher on the hill = farther = smaller
+            const pl = (e, x, y, r, fx, m, gy, pv) => { fx = fx || 1; pv = pv || 0; const S = s(gy || y) * (m || 1); e.setAttribute("transform", "translate(" + x + " " + (y + pv * S) + ") rotate(" + ((r || 0) * fx) + ") scale(" + S * fx + " " + S + ") translate(0 " + (-pv) + ")") };
+            const mk = (h, f) => { const g = document.createElementNS(NS, "g"); g.innerHTML = h; (f ? PF : PR).appendChild(g); return g };
+            const BALL = '<circle r="6" fill="#d8392f"/><path d="M-5 -2 Q0 2 5 -2" stroke="#fff" fill="none" stroke-width="1.3"/>';
+            const PUFF = '<circle r="5" fill="#f3f6fb"/>';
+            const HAT = '<rect x="-9" y="-3" width="18" height="3" fill="#14151b"/><rect x="-6" y="-14" width="12" height="12" fill="#14151b"/><rect x="-6" y="-7" width="12" height="2.5" fill="#b8322f"/>';
+            const TREE = '<use href="#pine" style="--g:#1f4a3d"/>';
+            const RABBIT = '<ellipse cx="0" cy="-8" rx="11" ry="8" fill="#f3f6fb"/><circle cx="10" cy="-14" r="6" fill="#f3f6fb"/><ellipse cx="8" cy="-27" rx="2.4" ry="8" fill="#f3f6fb"/><ellipse cx="13" cy="-26" rx="2.2" ry="7" fill="#dfe6f3"/><circle cx="-11" cy="-8" r="3.6" fill="#fff"/><circle cx="13" cy="-15" r="1.2" fill="#14151b"/>';
+            const SLED = '<path d="M-44 -2 H40 Q50 -2 48 -12" stroke="#8a5a35" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="-38" y="-10" width="76" height="6" rx="3" fill="#b8322f"/>';
+            const XTREE = '<polygon points="0,-60 -16,-22 16,-22" fill="#2f5d50"/><polygon points="0,-34 -22,0 22,0" fill="#2f5d50"/><circle cx="-6" cy="-14" r="2.5" fill="#f6c453"/><circle cx="7" cy="-26" r="2.5" fill="#b8322f"/><circle cx="-2" cy="-42" r="2" fill="#f6c453"/><path d="M0 -10 L150 -42" stroke="#c9a066" stroke-width="1.6" fill="none"/>';
+            const STICK = '<rect x="-42" y="-3" width="100" height="6" rx="3" fill="#7a4b2a" transform="rotate(-8)"/>';
+            const BONE = '<rect x="-9" y="-2" width="18" height="4" rx="2" fill="#f3ead2"/><circle cx="-9" cy="-2.5" r="3" fill="#f3ead2"/><circle cx="-9" cy="2.5" r="3" fill="#f3ead2"/><circle cx="9" cy="-2.5" r="3" fill="#f3ead2"/><circle cx="9" cy="2.5" r="3" fill="#f3ead2"/>';
+
+            // A trek is a trick where the dog travels along a path, drifting toward or away from the viewer.
+            const trek = (o) => c => {
+                const F = o.fixed ? o.fixed.f : c.f, x0 = o.fixed ? o.fixed.x0 : (F > 0 ? 150 + c.i % 4 * 40 : 1050 - c.i % 4 * 40), x1 = o.fixed ? o.fixed.x1 : x0 + F * 380;
+                const near = o.fixed ? 0 : c.i % 2, y0 = o.fixed ? o.fixed.y0 : (near ? 216 + c.i % 3 * 6 : 284), y1 = o.fixed ? o.fixed.y1 : (near ? 284 : 216 + c.i % 3 * 6);
+                const P = o.prop ? mk(o.prop, o.front) : null;
+                return t => {
+                    const u = (t % 9) / 9, w = cl(u / .9, 0, 1), X = lr(x0, x1, w), Y = lr(y0, y1, w), S = s(Y), walking = w < 1;
+                    const hop = walking ? -ab(sn(t * 10)) * (o.calm ? 1.5 : 5) * S : 0, op = Math.min(1, u / .06, (1 - u) / .08);
+                    D.style.opacity = PR.style.opacity = PF.style.opacity = op;
+                    pl(D, X, Y + hop - (o.lift || 0) * S, o.rot || 0, F, 1, Y);
+                    if (P) { const px = X + F * (o.ox || 0) * S, hp = o.hopProp ? -ab(sn(t * 10 + 1)) * 16 * S : 0; pl(P, px, Y + (o.oy || 0) * S + hp, 0, F, o.pm || 1, Y) }
+                };
+            };
+
+            const ACTS = {
+                fetch: c => {
+                    const b = mk(BALL, 1), X = c.x, Y = c.y, F = c.f, S = s(Y), R = 340 * S * F, mx = (x, fx) => [x + fx * 46 * S, Y - 56 * S];
+                    return t => {
+                        const p = (t % 8) / 8; let x = X, fx = F, bx, by, hop = 0;
+                        if (p < .12) [bx, by] = mx(X, F);
+                        else if (p < .45) { const u = (p - .12) / .33; bx = lr(X + F * 46 * S, X + R, u); by = lr(Y - 56 * S, Y - 6 * S, u) - 90 * S * 4 * u * (1 - u) }
+                        else if (p < .52) { bx = X + R; by = Y - 6 * S; x = X + R }
+                        else if (p < .55) { x = X + R; [bx, by] = mx(x, F) }
+                        else if (p < .88) { const u = (p - .55) / .33; fx = -F; x = lr(X + R, X, ez(u)); [bx, by] = mx(x, fx); hop = -ab(sn(t * 14)) * 6 * S }
+                        else { fx = -F;[bx, by] = mx(X, fx) }
+                        if (p > .15 && p < .45) { x = lr(X, X + R, ez(cl((p - .15) / .3, 0, 1))); hop = -ab(sn(t * 14)) * 6 * S }
+                        pl(D, x, Y + hop, 0, fx, 1, Y); pl(b, bx, by, 0, 1, 1, Y);
+                    };
+                },
+                squirrel: c => {
+                    const X = c.x, Y = c.y, F = c.f, S = s(Y), tr = mk('<g>' + TREE + '<g class="sq"><ellipse rx="6" ry="4" fill="#8a4b25"/><circle cx="5" cy="-3" r="3" fill="#8a4b25"/><path d="M-5 0 C-14 -4 -12 -16 -6 -14" stroke="#8a4b25" fill="none" stroke-width="3" stroke-linecap="round"/></g></g>'), sq = tr.querySelector(".sq");
+                    pl(tr, X + F * 140 * S, Y, 0, 1, 1.5, Y);
+                    return t => { sq.setAttribute("transform", "translate(" + (12 + 6 * sn(t * .7)) + " " + (-58 + 22 * sn(t * 1.1)) + ")");
+                        const j = ab(sn(t * 4.5)); pl(D, X, Y - j * 14 * S, -14 * j, F, 1, Y) };
+                },
+                firefly: c => {
+                    const X = c.x, Y = c.y, F = c.f, S = s(Y), fl = [...Array(7)].map(() => mk('<circle r="9" fill="url(#glow)"/><circle r="1.8" fill="#fff7c0"/>', 1));
+                    return t => { const p = (t % 4) / 4, j = p < .3 ? sn(p / .3 * Math.PI) : 0;
+                        pl(D, X, Y - j * 30 * S, -20 * j, F, 1, Y);
+                        fl.forEach((g, k) => { pl(g, X + F * (50 + k * 22) * S + 30 * S * sn(t * .6 + k * 1.7), Y - (60 + k * 17 % 60) * S - 14 * S * sn(t * .9 + k), 0, 1, 1.4, Y); g.style.opacity = .45 + .55 * sn(t * 2 + k) ** 2 }) };
+                },
+                snowman: c => {
+                    const X = c.x, Y = c.y, F = c.f, S = s(Y), HX = X + F * 250 * S, SX = HX + F * 90 * S,
+                        sm = mk('<circle cy="-14" r="14" fill="#f3f6fb"/><circle cy="-36" r="10.5" fill="#f3f6fb"/><circle cy="-53" r="7.5" fill="#f3f6fb"/><polygon points="0,-54 13,-51 0,-49" fill="#e8892f"/><circle cx="-3" cy="-56" r="1.2" fill="#14151b"/><circle cx="3" cy="-56" r="1.2" fill="#14151b"/>'), hat = mk(HAT, 1);
+                    pl(sm, SX, Y, 0, F, 1.2, Y);
+                    return t => { const p = (t % 10) / 10, mouth = x => [x + F * 46 * S, Y - 56 * S], head = [SX, Y - 62 * S * 1.2]; let x = X, hx, hy, j = 0, fx = F;
+                        if (p < .25) { x = lr(X, HX - F * 46 * S, ez(p / .25)); j = -ab(sn(t * 12)) * 5 * S; [hx, hy] = [HX, Y - 2 * S] }
+                        else if (p < .33) { x = HX - F * 46 * S;[hx, hy] = [HX, Y - 2 * S] }
+                        else if (p < .6) { x = lr(HX - F * 46 * S, SX - F * 90 * S, ez((p - .33) / .27)); j = -ab(sn(t * 12)) * 5 * S;[hx, hy] = mouth(x) }
+                        else if (p < .72) { const u = (p - .6) / .12; x = SX - F * 90 * S; j = -sn(u * Math.PI) * 24 * S; const m = mouth(x); hx = lr(m[0], head[0], u); hy = lr(m[1], head[1], u) - 30 * S * 4 * u * (1 - u) }
+                        else { x = SX - F * 90 * S;[hx, hy] = head }
+                        pl(D, x, Y + j, p > .72 ? -6 : 0, fx, 1, Y); pl(hat, hx, hy, 0, 1, 1.2, Y) };
+                },
+                roll: c => {
+                    const X = c.x, Y = c.y, F = c.f, S = s(Y), pf = [...Array(4)].map(() => mk(PUFF, 1));
+                    return t => { const p = (t % 6) / 6, u = cl((p - .2) / .5, 0, 1), r = 360 * ez(u) * (u < 1 ? 1 : 0), x = X + F * 70 * S * ez(u);
+                        pl(D, x, Y, r, F, 1, Y, -24); pf.forEach((g, k) => { const q = (t * 1.3 + k / 4) % 1, on = p > .2 && p < .7; pl(g, x + (k - 1.5) * 18 * S, Y - (8 + q * 30) * S, 0, 1, 1, Y); g.style.opacity = on ? 1 - q : 0 }) };
+                },
+                dig: c => {
+                    const X = c.x, Y = c.y, F = c.f, S = s(Y), mound = mk('<ellipse rx="26" ry="9" fill="#e9eef8"/>'), bone = mk(BONE, 1), pf = [...Array(5)].map(() => mk('<circle r="3.5" fill="#f3f6fb"/>', 1));
+                    return t => { const p = (t % 6) / 6, d = ab(sn(t * 9)); pl(D, X, Y, 16 + 7 * d, F, 1, Y);
+                        pl(mound, X - F * 62 * S, Y, 0, 1, .4 + p * 1.1, Y);
+                        pf.forEach((g, k) => { const q = (t * 2.2 + k / 5) % 1; pl(g, X + F * (34 - q * 90) * S, Y - (6 + 130 * q * (1 - q)) * S, 0, 1, 1, Y); g.style.opacity = p < .85 ? 1 - q : 0 });
+                        const up = cl((p - .65) / .3, 0, 1); pl(bone, X + F * 48 * S, Y - 2 * S - up * 16 * S, 0, 1, 1, Y); bone.style.opacity = up > 0 ? 1 : 0 };
+                },
+                tail: c => {
+                    const X = c.x, Y = c.y, F = c.f, S = s(Y), st = mk('<text font-size="22" text-anchor="middle">💫</text>', 1);
+                    return t => { const p = (t % 6) / 6, sp = p < .65; const fx = sp ? Math.cos(t * 8) * F : F;
+                        pl(D, X, Y - (sp ? ab(sn(t * 8)) * 6 * S : 0), sp ? 0 : 8 * sn(t * 5), Math.abs(fx) < .12 ? .12 * F : fx, 1, Y); pl(st, X + F * 30 * S, Y - 95 * S, 0, 1, 1.4, Y); st.style.opacity = p > .7 ? 1 : 0 };
+                },
+                howl: c => {
+                    const X = c.x, Y = c.y, F = c.f, S = s(Y), moon = mk('<circle cx="' + (X + F * 150 * S) + '" cy="58" r="26" fill="#f3f6fb" opacity=".92"/><circle cx="' + (X + F * 150 * S + 8) + '" cy="52" r="20" fill="#e3e9f5"/>'), rg = [0, 1, 2].map(() => mk('<circle r="10" fill="none" stroke="#f3f6fb" stroke-width="2"/>', 1));
+                    return t => { const r = -32 - 5 * sn(t * 1.5); pl(D, X, Y, r, F, 1, Y);
+                        rg.forEach((g, k) => { const q = (t * .5 + k / 3) % 1; pl(g, X + F * 13 * S, Y - 75 * S, 0, 1, .3 + q * 2.2, Y); g.style.opacity = (1 - q) * .8 }) };
+                },
+                sled: trek({ prop: SLED, lift: 12, calm: 1, rot: -4 }),
+                logs: trek({ prop: XTREE, ox: -135, front: 0 }),
+                rabbit: trek({ prop: RABBIT, ox: 150, hopProp: 1, pm: 1.1 }),
+                stick: trek({ prop: STICK, ox: 44, oy: -56, front: 1 }),
+                home: c => trek({ fixed: { f: 1, x0: 600, x1: 872, y0: 286, y1: 228 } })(c)
+            };
+            const ORDER = ["fetch", "squirrel", "sled", "firefly", "logs", "snowman", "roll", "rabbit", "dig", "tail", "howl", "stick", "home"];
+            const SP = [[330, 284], [700, 244], [480, 248], [900, 282], [300, 250], [620, 214], [560, 286], [1000, 246], [420, 222], [760, 284], [940, 246]];
+
+            let cur = -1, raf = 0;
+            const dayIdx = () => { const p = new URLSearchParams(location.search).get("dog"); if (p !== null) return cl((+p || 1) - 1, 0, 36); return cl(Math.round((day0(now()) - day0(dateOf(0))) / 864e5), 0, 36) };
+            window.dogDay = function () {
+                const i = dayIdx(); if (i === cur) return; cur = i; cancelAnimationFrame(raf);
+                PR.innerHTML = PF.innerHTML = ""; PR.style.opacity = PF.style.opacity = D.style.opacity = 1;
+                const sp = SP[(i * 7 + 2) % SP.length], f = sp[0] < 420 ? 1 : sp[0] > 780 ? -1 : (i % 2 ? 1 : -1);
+                const name = i === 24 ? "home" : i === 36 ? "howl" : ORDER[i % ORDER.length];
+                const tick = ACTS[name]({ x: sp[0], y: sp[1], f: f, i: i });
+                const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+                if (still) { tick(2.4); return }
+                const t0 = performance.now(); const loop = () => { tick((performance.now() - t0) / 1000); raf = requestAnimationFrame(loop) }; loop();
+            };
+            dogDay();
+        })();
 
         /* ===== SNOW ===== */
         (function () {
