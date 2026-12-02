@@ -1,0 +1,1311 @@
+<!doctype html>
+<!--
+=====================================================================
+  ADVENT AND 12 DAYS OF CHRISTMAS: OWNER'S GUIDE
+  One static file. No build step. Host it on Vercel or Netlify from GitHub.
+=====================================================================
+
+THE 37 BUILDINGS (numbers used for media files and OVERRIDE below)
+  1 to 24   Advent Lane, Dec 1 to Dec 24
+  25        Christmas Day, Dec 25 (the white church, also Day 1 of 12)
+  26 to 36  Days 2 to 12 of Christmas, Dec 26 to Jan 5
+  37        Epiphany, Jan 6 (the church with the star)
+
+HOW DOORS OPEN
+  A door opens at midnight on its date in the visitor's own time zone
+  (the browser clock). Before that, tapping it just shakes and says when
+  it opens. Opened doors are remembered on that device only.
+  The season year is automatic: Mar to Dec uses the current year, and
+  Jan to Feb counts as the season that started the previous December.
+  Next year only the title text needs editing.
+
+TEST MODE (so you can preview without waiting for December)
+  Add ?test=1 to the web address, for example
+      https://advent12.vercel.app/?test=1
+  A yellow dashed panel appears in the bottom-left corner with:
+    - "Unlock all doors": ignores the date locks
+    - "Pretend today is": pick any date to see that day's state
+    - "Reset opened doors": clears opened checkmarks and saved picks
+  Shortcuts that work without the panel:
+      ?all=1               unlocks every door
+      ?date=2026-12-25     pretends today is that date
+  Without these in the address, your wife sees none of this.
+
+ADDING YOUR OWN PICTURES, GIFS AND VIDEOS
+  Option A, the easy way: make a folder named media next to this file
+  and drop in files named by building number:
+      media/1.jpg  media/2.gif  media/25.mp4  ...  media/37.webp
+  Accepted: jpg, jpeg, png, webp, gif (shown as images) and mp4 (video).
+  File names must be lowercase and the extension must match exactly:
+  your computer may hide extensions, so 25.gif could really be 25.gif.gif.
+  Vercel and Netlify are case-sensitive, so 25.GIF works locally but not online.
+  In test mode (?test=1) the pop-up shows which source it actually used.
+  Use one file per number. If both a picture and an mp4 exist, the picture wins.
+  Tip: keep files modest in size (under about 1.5 MB for GIFs) so doors
+  open fast on a phone.
+
+  Option B, a YouTube video: find OVERRIDE in the script below and add
+  the video's ID (the part after v= in the YouTube link):
+      5: { yt: "VIDEO_ID_HERE" },
+
+  Option C, an image or GIF hosted somewhere else, or your own note
+  for a day:
+      12: { img: "https://example.com/pic.gif", note: "Remember this lake?" },
+  "note" replaces the short themed line under the picture. You can use
+  note without img or yt.
+
+  What shows when you provide nothing (in this order):
+    1. a file in media/ for that number
+    2. an automatic dog picture (free Dog CEO service). The black lab
+       days get a random Labrador and the bird dog days a bird-dog breed.
+       The activity days (kayak, hike, bike, pickleball) also get a dog,
+       alternating lab and bird dog from door to door, while the text
+       stays about the activity. The pick is saved so the same one
+       returns. Labs come in all colors, so it is not always black. Use
+       Option A for guaranteed black labs, or for real photos of her
+       doing the activity.
+    3. if you set GIPHY_KEY in the script (free key from
+       developers.giphy.com), every themed day auto-fetches a GIF instead. The giphy key is MlrFcry2u6xcGB0EATuYWEdcJv4Nd8uw but it adds some dumb/silly things.
+       Giphy asks that you credit "Powered by GIPHY".
+    4. a colored card with a big dog emoji (the fallback)
+
+  The theme rotation by building number: 1 lab, 2 bird dog, 3 kayak,
+  4 hike, 5 bike, 6 pickleball, then it repeats.
+
+OTHER THINGS YOU CAN EDIT (all in the script)
+  V       the Bible passages, one per building in the order above (KJV).
+          Please double-check the wording against your own Bible.
+  TH      the six favorite themes: emoji, colors, and the short lines
+          (including the "Coupon:" lines, so change any you don't want
+          to honor).
+  GIFTS   the twelve-days gift names shown on Days 1 to 12.
+  PAL     the house colors.
+  Title and footer: the h1 and footer tags in the page body.
+  Winter scene: the SVG inside the div with class "scene" near the bottom of
+          the page. Trees are the <use href="#pine"> lines (x, y, size).
+  Menu and About: the hamburger menu (top-left) opens the About popup. Its
+          text lives in the dialog with id="about" and the devotions link is
+          in the menu panel and at the end of that popup.
+
+DEPLOYING
+  GitHub repo with index.html at the top level (plus media/ if used).
+  Vercel: Add New, Project, import the repo, name it advent12.
+  Netlify: Add new site, Import from Git, choose the repo (no build
+  command, publish directory is the repo root).
+  Every commit to the main branch redeploys automatically.
+  Phones may cache the old page; a hard refresh shows updates.
+=====================================================================
+-->
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Advent and 12 Days of Christmas 2026-27</title>
+    <meta name="theme-color" content="#12183a">
+    <meta name="color-scheme" content="dark">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            --night: #12183a;
+            --dusk: #26356b;
+            --gold: #f6c453;
+            --snow: #f3f6fb;
+            --holly: #b8322f;
+            --pine: #2f5d50;
+            --ink: #1c2147
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--snow);
+            font-family: "Source Serif 4", Georgia, serif;
+            background: radial-gradient(ellipse at 80% 0, #3a4a8a 0, transparent 45%), linear-gradient(#12183a, #1d2858 60%, #2a3a72);
+            background-attachment: fixed
+        }
+
+        #snow {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0
+        }
+
+        main {
+            position: relative;
+            z-index: 1;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 28px 16px 60px
+        }
+
+        h1 {
+            font: 700 clamp(2rem, 6vw, 3.4rem)/1.05 Fraunces, Georgia, serif;
+            margin: .2em 0 .1em;
+            text-align: center
+        }
+
+        .sub {
+            text-align: center;
+            opacity: .8;
+            margin: 0 0 22px;
+            font-style: italic
+        }
+
+        .counts {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 34px
+        }
+
+        .cd {
+            background: rgba(255, 255, 255, .08);
+            border: 1px solid rgba(246, 196, 83, .35);
+            border-radius: 14px;
+            padding: 10px 18px;
+            text-align: center;
+            min-width: 170px
+        }
+
+        .cd b {
+            display: block;
+            font: 700 2rem Fraunces, Georgia, serif;
+            color: var(--gold)
+        }
+
+        h2 {
+            font: 500 1.5rem Fraunces, Georgia, serif;
+            text-align: center;
+            margin: 40px 0 4px
+        }
+
+        .note {
+            text-align: center;
+            opacity: .7;
+            font-size: .95rem;
+            margin: 0 0 18px
+        }
+
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px 14px;
+            justify-content: center;
+            padding: 10px 8px 14px;
+            border-bottom: 10px solid #e9eef8;
+            border-radius: 0 0 18px 18px;
+            background: linear-gradient(transparent 70%, rgba(255, 255, 255, .08))
+        }
+
+        /* buildings */
+        .b {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 78px;
+            border: 0;
+            background: none;
+            padding: 0;
+            cursor: pointer;
+            font: inherit;
+            color: inherit;
+            transition: transform .15s
+        }
+
+        .h {
+            position: relative;
+            width: 78px;
+            height: 100px
+        }
+
+        .dt {
+            margin-top: 6px;
+            font-size: .82rem;
+            white-space: nowrap
+        }
+
+        .b:hover:not(.lock) {
+            transform: translateY(-4px)
+        }
+
+        .b:focus-visible {
+            outline: 3px solid var(--gold);
+            outline-offset: 3px;
+            border-radius: 6px
+        }
+
+        .b i {
+            position: absolute;
+            display: block
+        }
+
+        .wall {
+            left: 6px;
+            right: 6px;
+            bottom: 0;
+            height: 58px;
+            background: var(--c);
+            border-radius: 3px 3px 0 0
+        }
+
+        .roof {
+            left: 0;
+            right: 0;
+            bottom: 58px;
+            height: 38px;
+            background: var(--r);
+            clip-path: polygon(50% 0, 100% 100%, 0 100%)
+        }
+
+        .t1 .roof {
+            clip-path: none;
+            height: 14px;
+            border-radius: 3px;
+            background: repeating-linear-gradient(90deg, var(--holly) 0 10px, #f5ecd7 10px 20px)
+        }
+
+        .t2 .roof {
+            clip-path: polygon(50% 0, 58% 45%, 100% 100%, 0 100%, 42% 45%);
+            height: 42px
+        }
+
+        .t3 .roof {
+            height: 44px;
+            left: 4px;
+            right: 4px
+        }
+
+        .win {
+            left: 16px;
+            bottom: 14px;
+            width: 14px;
+            height: 14px;
+            background: #2a3358;
+            border-radius: 2px
+        }
+
+        .door {
+            right: 16px;
+            bottom: 0;
+            width: 16px;
+            height: 28px;
+            background: #4a2c1a;
+            border-radius: 8px 8px 0 0
+        }
+
+        .n {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 34px;
+            text-align: center;
+            font: 700 16px Fraunces, Georgia, serif;
+            color: #fff;
+            text-shadow: 0 1px 2px #0008
+        }
+
+        .lock {
+            cursor: not-allowed
+        }
+
+        .lock .h {
+            filter: saturate(.6) brightness(.82)
+        }
+
+        .lock .door:after {
+            content: "🔒";
+            position: absolute;
+            left: 0;
+            top: 7px;
+            font-size: 11px
+        }
+
+        .open .win {
+            background: var(--gold);
+            box-shadow: 0 0 14px var(--gold)
+        }
+
+        .open:after {
+            content: "✓";
+            position: absolute;
+            right: 2px;
+            top: 2px;
+            font-size: 12px;
+            background: var(--gold);
+            color: var(--ink);
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            line-height: 18px;
+            text-align: center;
+            font-weight: 700
+        }
+
+        .today {
+            animation: pulse 2s ease-in-out infinite
+        }
+
+        .today .win {
+            background: var(--gold);
+            box-shadow: 0 0 14px var(--gold)
+        }
+
+        @keyframes pulse {
+            50% {
+                filter: drop-shadow(0 0 12px var(--gold))
+            }
+        }
+
+        .shake {
+            animation: shake .4s
+        }
+
+        @keyframes shake {
+            25% {
+                transform: translateX(-4px)
+            }
+
+            75% {
+                transform: translateX(4px)
+            }
+        }
+
+        .epi {
+            display: flex;
+            justify-content: center
+        }
+
+        .epi .b {
+            width: 160px
+        }
+
+        .epi .h {
+            width: 130px;
+            height: 160px
+        }
+
+        .epi .dt {
+            font-size: 1rem;
+            margin-top: 8px
+        }
+
+        .xm .wall {
+            background: #f8fafd
+        }
+
+        .xm .roof {
+            background: #8fa0c4
+        }
+
+        .xm .door {
+            background: var(--holly)
+        }
+
+        .xm .n {
+            color: var(--ink);
+            text-shadow: none
+        }
+
+        .xm .dt {
+            color: var(--gold);
+            font-weight: 600
+        }
+
+        .xm:not(.lock) .h {
+            filter: drop-shadow(0 0 16px rgba(246, 196, 83, .65))
+        }
+
+        .epi .wall {
+            left: 12px;
+            right: 12px;
+            height: 88px
+        }
+
+        .epi .roof {
+            bottom: 88px;
+            height: 60px
+        }
+
+        .epi .win {
+            left: 30px;
+            bottom: 26px;
+            width: 22px;
+            height: 22px;
+            border-radius: 11px 11px 2px 2px
+        }
+
+        .epi .door {
+            right: 30px;
+            width: 24px;
+            height: 44px
+        }
+
+        .epi .n {
+            bottom: 70px;
+            font-size: 26px
+        }
+
+        .star {
+            left: 50%;
+            top: -6px;
+            transform: translateX(-50%);
+            font-size: 34px;
+            color: var(--gold);
+            text-shadow: 0 0 16px var(--gold);
+            font-style: normal
+        }
+
+        .tip {
+            position: fixed;
+            left: 50%;
+            bottom: 22px;
+            transform: translateX(-50%);
+            background: var(--snow);
+            color: var(--ink);
+            padding: 10px 18px;
+            border-radius: 20px;
+            opacity: 0;
+            transition: opacity .25s;
+            z-index: 20;
+            pointer-events: none
+        }
+
+        .tip.on {
+            opacity: 1
+        }
+
+        /* modal */
+        dialog {
+            border: 0;
+            border-radius: 18px;
+            padding: 0;
+            width: min(560px, 94vw);
+            max-height: 92vh;
+            background: #fbf8f0;
+            color: var(--ink);
+            overflow: auto
+        }
+
+        dialog::backdrop {
+            background: rgba(8, 10, 30, .72)
+        }
+
+        .card {
+            padding: 24px 24px 26px
+        }
+
+        .card h3 {
+            font: 700 1.7rem/1.1 Fraunces, Georgia, serif;
+            margin: 0
+        }
+
+        .when {
+            margin: .2em 0 16px;
+            color: #6b6f8f;
+            font-style: italic
+        }
+
+        blockquote {
+            margin: 0;
+            padding: 14px 16px;
+            border-left: 4px solid var(--holly);
+            background: #f1ead6;
+            font-size: 1.12rem;
+            line-height: 1.5
+        }
+
+        cite {
+            display: block;
+            margin-top: 8px;
+            font: 600 .95rem Fraunces, Georgia, serif;
+            color: var(--holly);
+            font-style: normal
+        }
+
+        .media {
+            margin: 18px 0 8px;
+            border-radius: 12px;
+            overflow: hidden;
+            min-height: 150px;
+            background: var(--bg, #26356b);
+            display: grid;
+            place-items: center
+        }
+
+        .media img,
+        .media video {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-height: 60vh;
+            object-fit: cover
+        }
+
+        .media iframe {
+            width: 100%;
+            aspect-ratio: 16/9;
+            border: 0;
+            display: block
+        }
+
+        .ph {
+            font-size: 4.4rem;
+            padding: 26px;
+            text-align: center;
+            color: #fff
+        }
+
+        .ph small {
+            display: block;
+            font: 600 1rem Fraunces, Georgia, serif;
+            opacity: .9
+        }
+
+        .treat {
+            margin: 12px 0 0;
+            font-size: 1.05rem
+        }
+
+        .close {
+            float: right;
+            border: 0;
+            background: none;
+            font-size: 1.8rem;
+            line-height: 1;
+            cursor: pointer;
+            color: #6b6f8f
+        }
+
+        .testbar {
+            position: fixed;
+            left: 8px;
+            bottom: 8px;
+            z-index: 30;
+            background: #fffbe6;
+            color: #222;
+            border: 2px dashed #c80;
+            border-radius: 10px;
+            padding: 8px 12px;
+            font: 14px system-ui;
+            display: none
+        }
+
+        .testbar.on {
+            display: block
+        }
+
+        .testbar label {
+            display: block;
+            margin: 4px 0
+        }
+
+        .testbar button,
+        .testbar input {
+            font: inherit
+        }
+
+        footer {
+            text-align: center;
+            opacity: .6;
+            font-size: .9rem;
+            margin-top: 44px
+        }
+
+        @media (prefers-reduced-motion:reduce) {
+            .today {
+                animation: none
+            }
+
+            .shake {
+                animation: none
+            }
+
+            html {
+                scroll-behavior: auto
+            }
+        }
+
+        /* menu + About */
+        main {
+            padding-top: 64px;
+        }
+
+        .menu {
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            z-index: 25;
+        }
+
+        .burger {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            border: 1px solid rgba(246, 196, 83, .5);
+            background: rgba(18, 24, 58, .78);
+            cursor: pointer;
+            display: grid;
+            place-content: center;
+            gap: 5px;
+        }
+
+        .burger span {
+            display: block;
+            width: 20px;
+            height: 2px;
+            background: var(--snow);
+            border-radius: 2px;
+        }
+
+        .burger:focus-visible,
+        .menu a:focus-visible,
+        .menu button:focus-visible {
+            outline: 3px solid var(--gold);
+            outline-offset: 2px;
+        }
+
+        .menu-panel {
+            margin-top: 8px;
+            min-width: 230px;
+            background: #fbf8f0;
+            color: var(--ink);
+            border-radius: 12px;
+            padding: 6px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+        }
+
+        .menu-panel[hidden] {
+            display: none;
+        }
+
+        .menu-panel button,
+        .menu-panel a {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 11px 14px;
+            border: 0;
+            background: none;
+            border-radius: 8px;
+            font: 600 1rem "Source Serif 4", Georgia, serif;
+            color: var(--ink);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .menu-panel button:hover,
+        .menu-panel a:hover {
+            background: #f1ead6;
+        }
+
+        .about h4 {
+            font: 700 1.15rem Fraunces, Georgia, serif;
+            margin: 1.4em 0 .3em;
+            color: var(--holly);
+        }
+
+        .about p {
+            line-height: 1.6;
+            margin: .5em 0;
+        }
+
+        .about blockquote {
+            margin: .8em 0;
+            font-size: 1.02rem;
+        }
+
+        .about a {
+            color: var(--holly);
+            font-weight: 600;
+        }
+
+        /* winter scene at the bottom */
+        .scene { position: relative; z-index: 1; height: clamp(190px, 26vw, 340px); line-height: 0; margin-top: -8px; }
+        .scene svg { display: block; width: 100%; height: 100%; }
+    </style>
+</head>
+
+<body>
+    <canvas id="snow" aria-hidden="true"></canvas>
+    <main>
+        <h1 id="title">Advent and 12 Days of Christmas 2026-27</h1>
+        <p class="sub">Twenty-four days of anticipation, twelve days of celebrating.</p>
+        <div class="counts">
+            <div class="cd"><b id="cdX">–</b><span id="lbX">until Christmas</span></div>
+            <div class="cd"><b id="cdE">–</b><span id="lbE">until Epiphany</span></div>
+        </div>
+        <h2>Advent Lane</h2>
+        <p class="note">December 1–24 · one door a day</p>
+        <div class="row" id="adv"></div>
+        <h2>Christmas Day</h2>
+        <p class="note">December 25 · the first of the twelve days</p>
+        <div class="epi" id="xmas"></div>
+        <h2>The Twelve Days of Christmas</h2>
+        <p class="note">Days 2–12 · December 26 – January 5</p>
+        <div class="row" id="twelve"></div>
+        <h2>Epiphany</h2>
+        <p class="note">January 6 · the star arrives</p>
+        <div class="epi" id="epi"></div>
+        <footer>Doors open at midnight, your local time.</footer>
+    </main>
+    <div class="scene" aria-hidden="true">
+        <svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <g id="pine">
+                    <rect x="-4" y="-8" width="8" height="8" fill="#4a2c1a"/>
+                    <polygon points="0,-52 -34,-8 34,-8" style="fill:var(--g,#2f5d50)"/>
+                    <polygon points="0,-78 -26,-36 26,-36" style="fill:var(--g,#2f5d50)"/>
+                    <polygon points="0,-100 -18,-62 18,-62" style="fill:var(--g,#2f5d50)"/>
+                    <polygon points="0,-52 -15.5,-32 15.5,-32" fill="#f3f6fb"/>
+                    <polygon points="0,-78 -12,-58 12,-58" fill="#f3f6fb"/>
+                    <polygon points="0,-100 -9,-81 9,-81" fill="#f3f6fb"/>
+                </g>
+                <g id="labshape">
+                    <path d="M-30 -13 C-42 -13 -52 -9 -57 -3 C-50 -1 -42 -4 -28 -4Z"/>
+                    <ellipse cx="-14" cy="-21" rx="22" ry="20"/>
+                    <ellipse cx="-6" cy="-4" rx="13" ry="4.5"/>
+                    <path d="M-12 -38 C0 -52 8 -60 16 -68 L32 -58 C30 -44 28 -26 24 -6 L4 -6 C-4 -20 -6 -30 -12 -38Z"/>
+                    <rect x="17" y="-30" width="10" height="28" rx="5"/>
+                    <ellipse cx="24" cy="-3" rx="9" ry="4.2"/>
+                    <ellipse cx="25" cy="-66" rx="12" ry="11"/>
+                    <path d="M30 -64 C38 -65 48 -62 50 -57 C50 -52 42 -51 34 -53Z"/>
+                    <path d="M19 -72 C9 -71 6 -57 11 -50 C17 -50 23 -58 24 -68Z"/>
+                </g>
+                <radialGradient id="glow"><stop offset="0" stop-color="#f6c453" stop-opacity=".55"/><stop offset="1" stop-color="#f6c453" stop-opacity="0"/></radialGradient>
+            </defs>
+            <path d="M0 185 C140 140 260 150 380 170 C520 195 640 130 800 140 C960 150 1060 185 1200 150 L1200 300 L0 300Z" fill="#5668a8" opacity=".6"/>
+            <use href="#pine" transform="translate(60 185) scale(0.45)" style="--g:#3a5578"/><use href="#pine" transform="translate(100 176) scale(0.4)" style="--g:#3a5578"/><use href="#pine" transform="translate(140 170) scale(0.5)" style="--g:#3a5578"/><use href="#pine" transform="translate(220 170) scale(0.42)" style="--g:#3a5578"/><use href="#pine" transform="translate(280 172) scale(0.48)" style="--g:#3a5578"/><use href="#pine" transform="translate(330 178) scale(0.4)" style="--g:#3a5578"/><use href="#pine" transform="translate(480 198) scale(0.45)" style="--g:#3a5578"/><use href="#pine" transform="translate(520 196) scale(0.5)" style="--g:#3a5578"/><use href="#pine" transform="translate(580 190) scale(0.4)" style="--g:#3a5578"/><use href="#pine" transform="translate(660 170) scale(0.46)" style="--g:#3a5578"/><use href="#pine" transform="translate(740 160) scale(0.4)" style="--g:#3a5578"/><use href="#pine" transform="translate(860 162) scale(0.5)" style="--g:#3a5578"/><use href="#pine" transform="translate(930 168) scale(0.42)" style="--g:#3a5578"/><use href="#pine" transform="translate(1010 176) scale(0.46)" style="--g:#3a5578"/><use href="#pine" transform="translate(1090 184) scale(0.4)" style="--g:#3a5578"/><use href="#pine" transform="translate(1160 175) scale(0.5)" style="--g:#3a5578"/>
+            <path d="M0 235 C180 205 340 225 500 232 C650 238 760 205 900 212 C1040 220 1120 240 1200 225 L1200 300 L0 300Z" fill="#b9c7e6"/>
+            <use href="#pine" transform="translate(40 245) scale(0.8)" style="--g:#2a5848"/><use href="#pine" transform="translate(90 238) scale(0.7)" style="--g:#2a5848"/><use href="#pine" transform="translate(150 232) scale(0.85)" style="--g:#2a5848"/><use href="#pine" transform="translate(250 232) scale(0.72)" style="--g:#2a5848"/><use href="#pine" transform="translate(330 236) scale(0.8)" style="--g:#2a5848"/><use href="#pine" transform="translate(420 240) scale(0.7)" style="--g:#2a5848"/><use href="#pine" transform="translate(560 246) scale(0.8)" style="--g:#2a5848"/><use href="#pine" transform="translate(640 246) scale(0.72)" style="--g:#2a5848"/><use href="#pine" transform="translate(720 240) scale(0.8)" style="--g:#2a5848"/><use href="#pine" transform="translate(1000 233) scale(0.75)" style="--g:#2a5848"/><use href="#pine" transform="translate(1060 240) scale(0.85)" style="--g:#2a5848"/><use href="#pine" transform="translate(1130 246) scale(0.7)" style="--g:#2a5848"/><use href="#pine" transform="translate(1180 240) scale(0.8)" style="--g:#2a5848"/>
+            <g transform="translate(860 224)">
+                <circle cx="-8" cy="-14" r="22" fill="url(#glow)"/>
+                <rect x="-22" y="-26" width="44" height="26" fill="#6b4429"/>
+                <polygon points="-28,-26 0,-46 28,-26" fill="#8a3a2c"/>
+                <polygon points="-27,-27 0,-45 27,-27 23,-27 0,-40 -23,-27" fill="#f3f6fb"/>
+                <rect x="14" y="-44" width="6" height="12" fill="#5a3a2a"/>
+                <rect x="13" y="-47" width="8" height="4" fill="#f3f6fb"/>
+                <rect x="-14" y="-20" width="10" height="9" fill="#f6c453"/>
+                <rect x="6" y="-16" width="9" height="16" fill="#3a2214"/>
+            </g>
+            <path d="M0 275 C200 255 420 270 620 268 C820 266 1000 252 1200 270 L1200 300 L0 300Z" fill="#e9eef8"/>
+            <use href="#pine" transform="translate(55 294) scale(1.5)" style="--g:#1f4a3d"/><use href="#pine" transform="translate(150 290) scale(1.15)" style="--g:#1f4a3d"/><use href="#pine" transform="translate(1150 294) scale(1.5)" style="--g:#1f4a3d"/><use href="#pine" transform="translate(1055 291) scale(1.2)" style="--g:#1f4a3d"/><use href="#pine" transform="translate(1190 296) scale(1.15)" style="--g:#1f4a3d"/><use href="#pine" transform="translate(520 296) scale(0.8)" style="--g:#1f4a3d"/><use href="#pine" transform="translate(590 296) scale(0.6)" style="--g:#1f4a3d"/>
+                    <g id="props"></g>
+            <g id="dog" transform="translate(395 290) scale(.5)">
+                <ellipse cx="-4" cy="1" rx="44" ry="4.5" fill="#b9c7e6" opacity=".85"/>
+                <use href="#labshape" style="fill:#59608a;stroke:#59608a;stroke-width:3;stroke-linejoin:round"/>
+                <use href="#labshape" style="fill:#14151b"/>
+                <path d="M15 -56 C21 -52 27 -51 31 -52 L31 -47 C26 -45 19 -46 14 -50Z" fill="#b8322f"/>
+                <circle cx="22" cy="-45" r="2.6" fill="#f6c453"/>
+                <circle cx="31" cy="-67" r="1.9" fill="#7a5a3a"/>
+                <circle cx="31.6" cy="-67.6" r=".7" fill="#fff"/>
+                <ellipse cx="49" cy="-58" rx="3.2" ry="2.6" fill="#050507"/>
+                <ellipse cx="48.2" cy="-59" rx="1" ry=".6" fill="#6a6f8a"/>
+                <path d="M33 -55 C38 -53.5 43 -54 47 -55.5" stroke="#3a3d52" stroke-width="1" fill="none" stroke-linecap="round"/>
+                <path d="M19 -71 C11 -70 8 -58 12 -52 C17 -52 22 -59 23 -67Z" fill="#0b0c10" stroke="#3a3d52" stroke-width=".8" stroke-linejoin="round"/>
+            </g>
+            <g id="propsF"></g>
+        </svg>
+    </div>
+    <div class="testbar" id="tb"><b>Test mode</b>
+        <label><input type="checkbox" id="tAll"> Unlock all doors (ignore dates)</label>
+        <label>Pretend today is <input type="date" id="tDate"></label>
+        <button id="tReset">Reset opened doors</button>
+    </div>
+    <div class="tip" id="tip" role="status"></div>
+    <nav class="menu" aria-label="Menu">
+        <button class="burger" id="menuBtn" aria-label="Menu" aria-expanded="false"
+            aria-controls="menuPanel"><span></span><span></span><span></span></button>
+        <div class="menu-panel" id="menuPanel" hidden>
+            <button type="button" id="openAbout">About this calendar</button>
+            <a href="https://wels.net/dev-daily/" target="_blank" rel="noopener">Daily devotions (opens in a new
+                tab)</a>
+        </div>
+    </nav>
+    <dialog id="about">
+        <div class="card about">
+            <button class="close" aria-label="Close" onclick="about.close()">×</button>
+            <h3>About this calendar</h3>
+
+            <p>This calendar is a little village of 37 doors, made as a Christmas gift. Twenty-four doors count down
+                Advent
+                (December 1–24), then Christmas Day opens the twelve days of Christmas, which run through January 5, and
+                the last door opens on Epiphany, January 6.</p>
+            <p>Each door opens at midnight on its date, by the clock where you are. </p>
+
+            <h4>Christmas: God keeps his promise</h4>
+            <p>Christmas celebrates the birth of Jesus, God's own Son becoming a person like you and me. The Bible does
+                not present this as
+                a surprise. It is the keeping of a promise God made right after the fall into sin, when he said that the
+                woman's offspring would crush the serpent's head (Genesis 3:15). Through patriarchs, kings and prophets
+                he kept pointing ahead to the one who would come.</p>
+
+            <h4>Foretold by Isaiah</h4>
+            <p>About seven centuries before Bethlehem, the prophet Isaiah wrote of a child who would be God with us. He
+                foretold the sign of Immanuel (Isaiah 7:14), a shoot from the stem of Jesse, David's father (Isaiah
+                11:1), a voice in the wilderness preparing the way (Isaiah 40:3), and a suffering servant wounded for
+                our transgressions (Isaiah 53). Most of all he wrote:</p>
+            <blockquote>For unto us a child is born, unto us a son is given: and the government shall be upon his
+                shoulder: and his name shall be called Wonderful, Counsellor, The mighty God, The everlasting Father,
+                The Prince of Peace.<cite>Isaiah 9:6 (KJV)</cite></blockquote>
+            <p>Matthew explains that Isaiah's promise is fulfilled in Jesus' birth:</p>
+            <blockquote>Now all this was done, that it might be fulfilled which was spoken of the Lord by the prophet,
+                saying, Behold, a virgin shall be with child, and shall bring forth a son, and they shall call his name
+                Emmanuel, which being interpreted is, God with us.<cite>Matthew 1:22–23 (KJV)</cite></blockquote>
+
+            <h4>The fulfillment of the law</h4>
+            <p>God's law demands perfect holiness, a life without any sin, and none of us has met that requirement. So
+                the Son of God came
+                "made under the law" to redeem those under it (Galatians 4:4–5). Jesus said, "Think not that I am come
+                to destroy the law, or the prophets: I am not come to destroy, but to fulfil" (Matthew 5:17). He lived
+                the perfect life we could not live, and on the cross he bore the punishment our sins deserved. That is
+                why "Christ is the end of the law for righteousness to every one that believeth" (Romans 10:4).</p>
+            <p>After his resurrection Jesus showed his disciples that everything written about him in the law of Moses,
+                the prophets and the psalms had to be fulfilled (Luke 24:44). Christmas is where that rescue begins:
+                "the Word was made flesh, and dwelt among us" (John 1:14). It is God's plan from the beginning, and
+                forgiveness and life are his gift, received by faith and not earned.</p>
+
+            <h4>The Twelve Days of Christmas</h4>
+            <p>Christmas is a season, not a single day. Advent, from the Latin for "coming," is the weeks of
+                preparation. Then Christmas begins on December 25 and lasts twelve days, through January 5, the night
+                traditionally called Twelfth Night. In this calendar December 25 is Day 1 and January 5 is Day 12.</p>
+            <p>January 6 is Epiphany, meaning "appearing." It remembers the wise men who followed the star to worship
+                the child (Matthew 2), and Christ revealed to all the nations.</p>
+            <p>The song "The Twelve Days of Christmas" is an English carol, first printed in 1780. Its gifts, from the
+                partridge to the drummers, add up to 364. It's a fun way to keep the celebration going, so each of the
+                twelve days here names its gift.</p>
+
+            <h4>Keep reading</h4>
+            <p><a href="https://wels.net/dev-daily/" target="_blank" rel="noopener">Daily devotions from WELS</a> (opens
+                in a new tab) make a good companion for the season and the year ahead.</p>
+        </div>
+    </dialog>
+    <dialog id="dlg">
+        <div class="card" id="card"></div>
+    </dialog>
+
+    <script>
+        /* ===== EASY CONFIG ===== */
+        // giphy key is MlrFcry2u6xcGB0EATuYWEdcJv4Nd8uw but it puts in some dumb/silly things
+        const GIPHY_KEY = "";   // optional: free key from developers.giphy.com auto-fills GIFs for every theme
+        // OVERRIDE - this is to force a custom image with a caption.
+        // Optional per-day overrides. Keys are building numbers 1–37
+        // (1–24 = Dec 1–24, 25–36 = Dec 25–Jan 5, 37 = Jan 6).
+        // Add { yt:"YOUTUBE_ID" } or { img:"https://...gif" } or { note:"your own message" }.
+        const OVERRIDE = {
+            // 5: { yt:"dQw4w9WgXcQ" },
+            // 12:{ img:"media/12.gif", note:"Remember this day on the lake?" },
+            25: {
+                img: "https://files.peakd.com/file/peakd-hive/railroadmccoy/23wzzdyq8oEpR9a1orUGPqAqQYaR64CmzrwUPnsXNkBpf72VuBChprMF9ddUTD4cxGzDL.gif", note: "Merry Christmas from Martha."
+            },
+            37: {
+                img: "https://files.peakd.com/file/peakd-hive/railroadmccoy/23wgWDMH66aNgmv7bcbcgaKn8R4aENjq28Wy6Aos4B6h856aWZmXdpivwaUbDzZJTkxd6.jpg", note: "Happy Epiphany from little Martha."
+            },
+        };
+        /* Or just drop files into /media named 1.jpg … 37.jpg (also png, webp, gif, mp4). */
+
+        /* ===== CONTENT (KJV) ===== */
+        const V = [
+            ["Isaiah 9:2", "The people that walked in darkness have seen a great light: they that dwell in the land of the shadow of death, upon them hath the light shined."],
+            ["Jeremiah 29:11", "For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end."],
+            ["Romans 15:13", "Now the God of hope fill you with all joy and peace in believing, that ye may abound in hope, through the power of the Holy Ghost."],
+            ["Isaiah 40:31", "But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint."],
+            ["Lamentations 3:22–23", "It is of the LORD's mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness."],
+            ["Isaiah 7:14", "Therefore the Lord himself shall give you a sign; Behold, a virgin shall conceive, and bear a son, and shall call his name Immanuel."],
+            ["Micah 5:2", "But thou, Bethlehem Ephratah, though thou be little among the thousands of Judah, yet out of thee shall he come forth unto me that is to be ruler in Israel."],
+            ["Psalm 130:5", "I wait for the LORD, my soul doth wait, and in his word do I hope."],
+            ["Isaiah 9:6", "For unto us a child is born, unto us a son is given: and the government shall be upon his shoulder: and his name shall be called Wonderful, Counsellor, The mighty God, The everlasting Father, The Prince of Peace."],
+            ["Hebrews 6:19", "Which hope we have as an anchor of the soul, both sure and stedfast."],
+            ["Matthew 5:17", "Think not that I am come to destroy the law, or the prophets: I am not come to destroy, but to fulfil."],
+            ["Galatians 4:4–5", "But when the fulness of the time was come, God sent forth his Son, made of a woman, made under the law, to redeem them that were under the law, that we might receive the adoption of sons."],
+            ["Isaiah 43:1", "Fear not: for I have redeemed thee, I have called thee by thy name; thou art mine."],
+            ["Psalm 27:14", "Wait on the LORD: be of good courage, and he shall strengthen thine heart: wait, I say, on the LORD."],
+            ["Isaiah 35:1", "The wilderness and the solitary place shall be glad for them; and the desert shall rejoice, and blossom as the rose."],
+            ["Psalm 121:1–2", "I will lift up mine eyes unto the hills, from whence cometh my help. My help cometh from the LORD, which made heaven and earth."],
+            ["Romans 8:24–25", "For we are saved by hope: but hope that is seen is not hope: for what a man seeth, why doth he yet hope for? But if we hope for that we see not, then do we with patience wait for it."],
+            ["Romans 10:4", "For Christ is the end of the law for righteousness to every one that believeth."],
+            ["Luke 1:30–31", "And the angel said unto her, Fear not, Mary: for thou hast found favour with God. And, behold, thou shalt conceive in thy womb, and bring forth a son, and shalt call his name JESUS."],
+            ["Luke 1:46–47", "And Mary said, My soul doth magnify the Lord, and my spirit hath rejoiced in God my Saviour."],
+            ["Ephesians 1:7", "In whom we have redemption through his blood, the forgiveness of sins, according to the riches of his grace."],
+            ["Luke 1:68", "Blessed be the Lord God of Israel; for he hath visited and redeemed his people."],
+            ["Luke 1:78–79", "Through the tender mercy of our God; whereby the dayspring from on high hath visited us, to give light to them that sit in darkness and in the shadow of death, to guide our feet into the way of peace."],
+            ["Luke 2:10–11", "And the angel said unto them, Fear not: for, behold, I bring you good tidings of great joy, which shall be to all people. For unto you is born this day in the city of David a Saviour, which is Christ the Lord."],
+            /* Twelve Days */
+            ["John 1:14", "And the Word was made flesh, and dwelt among us, (and we beheld his glory, the glory as of the only begotten of the Father,) full of grace and truth."],
+            ["Luke 2:20", "And the shepherds returned, glorifying and praising God for all the things that they had heard and seen, as it was told unto them."],
+            ["John 1:4–5", "In him was life; and the life was the light of men. And the light shineth in darkness; and the darkness comprehended it not."],
+            ["Luke 2:52", "And Jesus increased in wisdom and stature, and in favour with God and man."],
+            ["Luke 2:29–30", "Lord, now lettest thou thy servant depart in peace, according to thy word: for mine eyes have seen thy salvation."],
+            ["Titus 2:11", "For the grace of God that bringeth salvation hath appeared to all men."],
+            ["Psalm 65:11", "Thou crownest the year with thy goodness; and thy paths drop fatness."],
+            ["Numbers 6:24–26", "The LORD bless thee, and keep thee: the LORD make his face shine upon thee, and be gracious unto thee: the LORD lift up his countenance upon thee, and give thee peace."],
+            ["Romans 13:10", "Love worketh no ill to his neighbour: therefore love is the fulfilling of the law."],
+            ["Philippians 1:6", "Being confident of this very thing, that he which hath begun a good work in you will perform it until the day of Jesus Christ."],
+            ["Revelation 21:4", "And God shall wipe away all tears from their eyes; and there shall be no more death, neither sorrow, nor crying, neither shall there be any more pain: for the former things are passed away."],
+            ["Isaiah 60:1", "Arise, shine; for thy light is come, and the glory of the LORD is risen upon thee."],
+            ["Matthew 2:10–11", "When they saw the star, they rejoiced with exceeding great joy. And when they were come into the house, they saw the young child with Mary his mother, and fell down, and worshipped him."]
+        ];
+        const GIFTS = ["a Partridge in a Pear Tree", "Two Turtle Doves", "Three French Hens", "Four Calling Birds", "Five Gold Rings", "Six Geese a-Laying", "Seven Swans a-Swimming", "Eight Maids a-Milking", "Nine Ladies Dancing", "Ten Lords a-Leaping", "Eleven Pipers Piping", "Twelve Drummers Drumming"];
+        const TH = [
+            {
+                e: "🐕‍🦺", n: "Black Lab", q: "black labrador", dog: "labrador", bg: "linear-gradient(135deg,#1b1b24,#3b3f58)", L: [
+                    "A black lab, a fire, and you: the winter trifecta.",
+                    "Labs have water-resistant double coats and otter-like tails, built for swimming.",
+                    "Today's assignment: give a lab (any lab) a belly rub.",
+                    "Coupon: one extra-long dog-park walk, my treat.",
+                    "Black labs: 100% handsome, 0% concept of personal space.",
+                    "Labs trace back to Newfoundland, where they helped fishermen haul in nets and fish.",
+                    "Name a future black lab. Go."]
+            },
+            {
+                e: "🦆", n: "Bird Dogs", q: "bird dog pointer", dog: ["pointer/german", "setter/english", "setter/irish", "spaniel/brittany", "retriever/golden"], bg: "linear-gradient(135deg,#6b4a2b,#a8814f)", L: [
+                    "Pointers freeze mid-stride when they catch scent. That's the 'point'.",
+                    "Pointers point, spaniels flush, retrievers fetch. A whole team!",
+                    "Coupon: a Saturday at a wildlife area watching bird dogs work.",
+                    "A good bird dog has a 'soft mouth', carrying a bird without a mark.",
+                    "Setters, pointers, spaniels: which would you pick?",
+                    "Today: grab binoculars and spot a cardinal."]
+            },
+            {
+                e: "🛶", n: "Kayaking", q: "kayaking", bg: "linear-gradient(135deg,#1f6f8b,#7fc8d9)", L: [
+                    "Coupon: one sunrise paddle, thermos of cocoa included.",
+                    "Wait for calm water. Advent is a good season to paddle slow.",
+                    "Plan the spring route: which lake first?",
+                    "'Kayak' comes from an Inuit word for a hunter's boat.",
+                    "Paddle tip: rotate your torso, not just your arms.",
+                    "Dream list: three waters to paddle this year."]
+            },
+            {
+                e: "🥾", n: "Hiking", q: "hiking", bg: "linear-gradient(135deg,#2f5d50,#8fb58a)", L: [
+                    "Coupon: a winter trail walk, snacks on me.",
+                    "Tip: wool socks beat cotton, always.",
+                    "Pick a trail for the first hike of the new year.",
+                    "Fresh snow, quiet woods, boots crunching. That's the day.",
+                    "Hiking is just walking with better scenery.",
+                    "Dream list: one new trailhead to explore this year."]
+            },
+            {
+                e: "🚴", n: "Bicycling", q: "cycling bicycle ride", bg: "linear-gradient(135deg,#b8322f,#e58a62)", L: [
+                    "Coupon: one bike ride and a coffee stop. You pick the route.",
+                    "Tip: lights on in winter, even in daytime.",
+                    "Set a spring ride goal: 25 miles? 50?",
+                    "Modern bicycles took off in the 1880s with the 'safety bicycle'.",
+                    "Dream: a gravel-trail weekend away.",
+                    "Tune up the bike now so spring starts with a ride."]
+            },
+            {
+                e: "🏓", n: "Pickleball", q: "pickleball", bg: "linear-gradient(135deg,#6a8f1f,#c9dc5a)", L: [
+                    "Coupon: a pickleball match. Loser buys coffee.",
+                    "Pickleball began in 1965 on Bainbridge Island, Washington.",
+                    "Stay out of the kitchen, unless the ball bounces first.",
+                    "Dink, dink, drop. Patience wins points.",
+                    "Dream: find a court in a new town this year.",
+                    "Challenge: a rematch. Winner picks dinner."]
+            }
+        ];
+        const PAL = [["#d9a066", "#7a3b2e"], ["#e8dcc0", "#2f5d50"], ["#c97b7b", "#4a3a5e"], ["#9db8d2", "#2a3f6b"], ["#e6c26b", "#7a3b2e"], ["#b9c9a3", "#5a3a2a"]];
+
+        /* ===== DATES ===== */
+        const q = new URLSearchParams(location.search);
+        const TEST = { all: q.get("all") === "1", date: q.get("date") || "" };
+        const now = () => TEST.date ? new Date(TEST.date + "T12:00:00") : new Date();
+        const n0 = new Date();
+        const Y = n0.getMonth() <= 1 ? n0.getFullYear() - 1 : n0.getFullYear();
+        const dateOf = i => i < 24 ? new Date(Y, 11, i + 1) : i < 36 ? new Date(Y, 11, 25 + (i - 24)) : new Date(Y + 1, 0, 6);
+        const day0 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        const fmt = d => d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+        const short = d => d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+
+        /* ===== STATE ===== */
+        let seen = {};
+        try { seen = JSON.parse(localStorage.getItem("advent-" + Y) || "{}") } catch (e) { }
+        const save = () => { try { localStorage.setItem("advent-" + Y, JSON.stringify(seen)) } catch (e) { } };
+
+        /* ===== BUILD VILLAGE ===== */
+        const btns = [];
+        function mk(i) {
+            const b = document.createElement("button");
+            const big = i === 24 || i === 36;
+            const p = PAL[i % PAL.length];
+            b.className = "b t" + (big ? 2 : i % 4) + (i === 24 ? " xm" : "");
+            b.style.setProperty("--c", p[0]); b.style.setProperty("--r", p[1]);
+            const num = i < 24 ? i + 1 : i === 24 ? "1" : i < 36 ? i - 23 : "✦";
+            const lab = i === 24 ? short(dateOf(i)) + " · Day 1 of 12" : i === 36 ? short(dateOf(i)) + " · Epiphany" : short(dateOf(i));
+            b.innerHTML = '<div class="h"><i class="roof"></i><i class="wall"></i><i class="win"></i><i class="door"></i>' + (big ? '<i class="star">★</i>' : '') + '<span class="n">' + num + '</span></div><span class="dt">' + lab + '</span>';
+            b.setAttribute("aria-label", i < 24 ? "Advent day " + (i + 1) + ", " + short(dateOf(i)) : i === 24 ? "Christmas Day, day 1 of the twelve days" : i < 36 ? "Day " + (i - 23) + " of Christmas, " + short(dateOf(i)) : "Epiphany");
+            b.onclick = () => tap(i, b);
+            btns[i] = b;
+            return b;
+        }
+        const adv = document.getElementById("adv"), tw = document.getElementById("twelve"), ep = document.getElementById("epi");
+        for (let i = 0; i < 24; i++)adv.append(mk(i));
+        for (let i = 25; i < 36; i++)tw.append(mk(i));
+        document.getElementById("xmas").append(mk(24));
+        ep.append(mk(36));
+
+        function unlocked(i) { return TEST.all || now() >= day0(dateOf(i)) }
+        function refresh() {
+            const n = now(), t = day0(n).getTime();
+            btns.forEach((b, i) => {
+                const d = day0(dateOf(i)).getTime();
+                b.classList.toggle("lock", !unlocked(i));
+                b.classList.toggle("today", d === t && unlocked(i) && !seen[i]);
+                b.classList.toggle("open", !!seen[i]);
+            });
+            const dd = (d) => Math.round((day0(d) - day0(n)) / 864e5);
+            const x = dd(new Date(Y, 11, 25)), e = dd(new Date(Y + 1, 0, 6));
+            const set = (id, lb, v, a, b2) => {
+                document.getElementById(id).textContent = v > 0 ? v : v === 0 ? "Today!" : "✓";
+                document.getElementById(lb).textContent = v > 0 ? (v === 1 ? "day " + a : "days " + a) : v === 0 ? b2 : "complete";
+            };
+            set("cdX", "lbX", x, "until Christmas", "Merry Christmas!");
+            set("cdE", "lbE", e, "until Epiphany", "Epiphany: the star arrives");
+            window.dogDay && window.dogDay();
+        }
+        refresh(); setInterval(refresh, 60000);
+
+        /* ===== OPEN A DOOR ===== */
+        const tip = document.getElementById("tip");
+        function say(m) { tip.textContent = m; tip.classList.add("on"); clearTimeout(say.t); say.t = setTimeout(() => tip.classList.remove("on"), 2200) }
+        function tap(i, b) {
+            if (!unlocked(i)) {
+                b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+                say("This door opens " + short(dateOf(i)) + " 🎁"); return;
+            }
+            show(i); seen[i] = 1; save(); refresh();
+        }
+        let cache = {}; try { cache = JSON.parse(localStorage.getItem("advent-media-" + Y) || "{}") } catch (e) { }
+        function mediaInto(el, i, th) {
+            const o = OVERRIDE[i + 1] || {};
+            // Activity days (kayak, hike, bike, pickleball) show a lab or bird dog, alternating door by door
+            const pet = th.dog ? th : ((i + Math.floor(i / 6)) % 2 ? TH[1] : TH[0]);
+            const emo = th.dog ? th.e : (pet === TH[0] ? "🐕‍🦺" : "🐕");
+            const ph = () => { el.innerHTML = '<div class="ph">' + emo + '<small>' + pet.n + '</small></div>' };
+            const tag = t => { // test mode only: shows which source actually loaded
+                if (q.has("test") || TEST.all || TEST.date) {
+                    const d = document.createElement("small");
+                    d.style.cssText = "display:block;padding:4px 8px;background:#fffbe6;color:#222;font:12px system-ui";
+                    d.textContent = "source: " + t; el.after(d)
+                }
+            };
+            const put = u => { const im = new Image(); im.alt = pet.n; im.onload = () => { el.innerHTML = ""; el.append(im); tag("auto-fetched " + u) }; im.src = u };
+            const auto = async () => { // last resort: auto-fetched, then remembered so the same picture returns
+                try {
+                    let u = cache[i];
+                    if (!u) {
+                        if (GIPHY_KEY) {
+                            const r = await (await fetch("https://api.giphy.com/v1/gifs/search?api_key=" + GIPHY_KEY + "&limit=25&rating=g&q=" + encodeURIComponent(th.dog ? th.q : pet.q + " " + th.q))).json();
+                            u = r.data[Math.floor(Math.random() * r.data.length)].images.downsized_medium.url;
+                        } else if (pet.dog) {
+                            const br = typeof pet.dog === "string" ? pet.dog : pet.dog[Math.floor(Math.random() * pet.dog.length)];
+                            u = (await (await fetch("https://dog.ceo/api/breed/" + br + "/images/random")).json()).message;
+                        }
+                        if (u) { cache[i] = u; try { localStorage.setItem("advent-media-" + Y, JSON.stringify(cache)) } catch (e) { } }
+                    }
+                    if (u) put(u);
+                } catch (e) { }
+            };
+            ph();
+            if (o.yt) { el.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + o.yt + '" allowfullscreen loading="lazy" title="Video"></iframe>'; return }
+            const list = o.img ? [o.img] : ["jpg", "jpeg", "png", "webp", "gif"].map(x => "media/" + (i + 1) + "." + x);
+            (function next(k) {
+                if (k >= list.length) {
+                    const v = document.createElement("video"); v.src = "media/" + (i + 1) + ".mp4"; v.controls = true; v.playsInline = true; v.loop = true;
+                    v.onloadeddata = () => { el.innerHTML = ""; el.append(v); tag(v.src) }; v.onerror = auto; return;
+                }
+                const im = new Image();
+                im.onload = () => { el.innerHTML = ""; el.append(im); tag(list[k]) };
+                im.onerror = () => next(k + 1);
+                im.alt = th.n; im.src = list[k];
+            })(0);
+        }
+        function show(i) {
+            const d = dateOf(i), th = TH[i % 6], line = th.L[Math.floor(i / 6)] || th.L[0], o = OVERRIDE[i + 1] || {};
+            const title = i < 24 ? "Advent, day " + (i + 1) : i === 24 ? "Christmas Day, the first day of Christmas" : i < 36 ? "On the " + (["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth"][i - 24]) + " day of Christmas" : "Epiphany";
+            const sub = i >= 24 && i < 36 ? GIFTS[i - 24] + " · " : "";
+            document.getElementById("card").innerHTML =
+                '<button class="close" aria-label="Close" onclick="dlg.close()">×</button>' +
+                '<h3>' + title + '</h3><p class="when">' + sub + fmt(d) + '</p>' +
+                '<blockquote>' + V[i][1] + '<cite>' + V[i][0] + ' (KJV)</cite></blockquote>' +
+                '<div class="media" id="med" style="--bg:' + th.bg + '"></div>' +
+                '<p class="treat">' + (o.note || line) + '</p>';
+            mediaInto(document.getElementById("med"), i, th);
+            dlg.showModal();
+        }
+        const dlg = document.getElementById("dlg");
+        dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close() });
+        dlg.addEventListener("close", () => { dlg.querySelectorAll("iframe,video").forEach(x => x.remove()) });
+
+        /* ===== MENU + ABOUT ===== */
+        {
+            const mb = document.getElementById("menuBtn"), mp = document.getElementById("menuPanel"), ab = document.getElementById("about");
+            const menu = o => { mp.hidden = !o; mb.setAttribute("aria-expanded", String(o)) };
+            mb.onclick = e => { e.stopPropagation(); menu(mp.hidden) };
+            document.addEventListener("click", () => menu(false));
+            document.addEventListener("keydown", e => { if (e.key === "Escape") menu(false) });
+            document.getElementById("openAbout").onclick = () => { menu(false); ab.showModal(); ab.scrollTop = 0 };
+            ab.addEventListener("click", e => { if (e.target === ab) ab.close() });
+        }
+
+        /* ===== TEST PANEL: add ?test=1 to the URL to show it ===== */
+        if (q.has("test") || TEST.all || TEST.date) {
+            const ta = document.getElementById("tAll"), td = document.getElementById("tDate");
+            document.getElementById("tb").classList.add("on"); ta.checked = TEST.all; td.value = TEST.date;
+            ta.onchange = () => { TEST.all = ta.checked; refresh() };
+            td.onchange = () => { TEST.date = td.value; refresh() };
+            document.getElementById("tReset").onclick = () => { seen = {}; cache = {}; try { localStorage.removeItem("advent-" + Y); localStorage.removeItem("advent-media-" + Y) } catch (e) { } refresh() };
+        }
+
+        /* ===== DOG OF THE DAY: a new spot and a new trick for every door =====
+           Add ?dog=N to the URL (N = 1 to 37) to preview any day's trick.
+           To add a trick: add an entry to ACTS below and put its name in ORDER. */
+        (function () {
+            const NS = "http://www.w3.org/2000/svg", PR = document.getElementById("props"), PF = document.getElementById("propsF"), D = document.getElementById("dog");
+            const sn = Math.sin, ab = Math.abs, cl = (v, a, b) => Math.min(b, Math.max(a, v)), lr = (a, b, t) => a + (b - a) * t, ez = t => t * t * (3 - 2 * t);
+            const s = y => Math.max(.15, .5 * (y - 150) / 142);            // depth: higher on the hill = farther = smaller
+            const pl = (e, x, y, r, fx, m, gy, pv) => { fx = fx || 1; pv = pv || 0; const S = s(gy || y) * (m || 1); e.setAttribute("transform", "translate(" + x + " " + (y + pv * S) + ") rotate(" + ((r || 0) * fx) + ") scale(" + S * fx + " " + S + ") translate(0 " + (-pv) + ")") };
+            const mk = (h, f) => { const g = document.createElementNS(NS, "g"); g.innerHTML = h; (f ? PF : PR).appendChild(g); return g };
+            const BALL = '<circle r="6" fill="#d8392f"/><path d="M-5 -2 Q0 2 5 -2" stroke="#fff" fill="none" stroke-width="1.3"/>';
+            const PUFF = '<circle r="5" fill="#f3f6fb"/>';
+            const HAT = '<rect x="-9" y="-3" width="18" height="3" fill="#14151b"/><rect x="-6" y="-14" width="12" height="12" fill="#14151b"/><rect x="-6" y="-7" width="12" height="2.5" fill="#b8322f"/>';
+            const TREE = '<use href="#pine" style="--g:#1f4a3d"/>';
+            const RABBIT = '<ellipse cx="0" cy="-8" rx="11" ry="8" fill="#f3f6fb"/><circle cx="10" cy="-14" r="6" fill="#f3f6fb"/><ellipse cx="8" cy="-27" rx="2.4" ry="8" fill="#f3f6fb"/><ellipse cx="13" cy="-26" rx="2.2" ry="7" fill="#dfe6f3"/><circle cx="-11" cy="-8" r="3.6" fill="#fff"/><circle cx="13" cy="-15" r="1.2" fill="#14151b"/>';
+            const SLED = '<path d="M-44 -2 H40 Q50 -2 48 -12" stroke="#8a5a35" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="-38" y="-10" width="76" height="6" rx="3" fill="#b8322f"/>';
+            const XTREE = '<polygon points="0,-60 -16,-22 16,-22" fill="#2f5d50"/><polygon points="0,-34 -22,0 22,0" fill="#2f5d50"/><circle cx="-6" cy="-14" r="2.5" fill="#f6c453"/><circle cx="7" cy="-26" r="2.5" fill="#b8322f"/><circle cx="-2" cy="-42" r="2" fill="#f6c453"/><path d="M0 -10 L150 -42" stroke="#c9a066" stroke-width="1.6" fill="none"/>';
+            const STICK = '<rect x="-42" y="-3" width="100" height="6" rx="3" fill="#7a4b2a" transform="rotate(-8)"/>';
+            const BONE = '<rect x="-9" y="-2" width="18" height="4" rx="2" fill="#f3ead2"/><circle cx="-9" cy="-2.5" r="3" fill="#f3ead2"/><circle cx="-9" cy="2.5" r="3" fill="#f3ead2"/><circle cx="9" cy="-2.5" r="3" fill="#f3ead2"/><circle cx="9" cy="2.5" r="3" fill="#f3ead2"/>';
+
+            // A trek is a trick where the dog travels along a path, drifting toward or away from the viewer.
+            const trek = (o) => c => {
+                const F = o.fixed ? o.fixed.f : c.f, x0 = o.fixed ? o.fixed.x0 : (F > 0 ? 150 + c.i % 4 * 40 : 1050 - c.i % 4 * 40), x1 = o.fixed ? o.fixed.x1 : x0 + F * 380;
+                const near = o.fixed ? 0 : c.i % 2, y0 = o.fixed ? o.fixed.y0 : (near ? 216 + c.i % 3 * 6 : 284), y1 = o.fixed ? o.fixed.y1 : (near ? 284 : 216 + c.i % 3 * 6);
+                const P = o.prop ? mk(o.prop, o.front) : null;
+                return t => {
+                    const u = (t % 9) / 9, w = cl(u / .9, 0, 1), X = lr(x0, x1, w), Y = lr(y0, y1, w), S = s(Y), walking = w < 1;
+                    const hop = walking ? -ab(sn(t * 10)) * (o.calm ? 1.5 : 5) * S : 0, op = Math.min(1, u / .06, (1 - u) / .08);
+                    D.style.opacity = PR.style.opacity = PF.style.opacity = op;
+                    pl(D, X, Y + hop - (o.lift || 0) * S, o.rot || 0, F, 1, Y);
+                    if (P) { const px = X + F * (o.ox || 0) * S, hp = o.hopProp ? -ab(sn(t * 10 + 1)) * 16 * S : 0; pl(P, px, Y + (o.oy || 0) * S + hp, 0, F, o.pm || 1, Y) }
+                };
+            };
+
+            const ACTS = {
+                fetch: c => {
+                    const b = mk(BALL, 1), X = c.x, Y = c.y, F = c.f, S = s(Y), R = 340 * S * F, mx = (x, fx) => [x + fx * 46 * S, Y - 56 * S];
+                    return t => {
+                        const p = (t % 8) / 8; let x = X, fx = F, bx, by, hop = 0;
+                        if (p < .12) [bx, by] = mx(X, F);
+                        else if (p < .45) { const u = (p - .12) / .33; bx = lr(X + F * 46 * S, X + R, u); by = lr(Y - 56 * S, Y - 6 * S, u) - 90 * S * 4 * u * (1 - u) }
+                        else if (p < .52) { bx = X + R; by = Y - 6 * S; x = X + R }
+                        else if (p < .55) { x = X + R; [bx, by] = mx(x, F) }
+                        else if (p < .88) { const u = (p - .55) / .33; fx = -F; x = lr(X + R, X, ez(u)); [bx, by] = mx(x, fx); hop = -ab(sn(t * 14)) * 6 * S }
+                        else { fx = -F;[bx, by] = mx(X, fx) }
+                        if (p > .15 && p < .45) { x = lr(X, X + R, ez(cl((p - .15) / .3, 0, 1))); hop = -ab(sn(t * 14)) * 6 * S }
+                        pl(D, x, Y + hop, 0, fx, 1, Y); pl(b, bx, by, 0, 1, 1, Y);
+                    };
+                },
+                squirrel: c => {
+                    const X = c.x, Y = c.y, F = c.f, S = s(Y), tr = mk('<g>' + TREE + '<g class="sq"><ellipse rx="6" ry="4" fill="#8a4b25"/><circle cx="5" cy="-3" r="3" fill="#8a4b25"/><path d="M-5 0 C-14 -4 -12 -16 -6 -14" stroke="#8a4b25" fill="none" stroke-width="3" stroke-linecap="round"/></g></g>'), sq = tr.querySelector(".sq");
+                    pl(tr, X + F * 140 * S, Y, 0, 1, 1.5, Y);
+                    return t => { sq.setAttribute("transform", "translate(" + (12 + 6 * sn(t * .7)) + " " + (-58 + 22 * sn(t * 1.1)) + ")");
+                        const j = ab(sn(t * 4.5)); pl(D, X, Y - j * 14 * S, -14 * j, F, 1, Y) };
+                },
+                firefly: c => {
+                    const X = c.x, Y = c.y, F = c.f, S = s(Y), fl = [...Array(7)].map(() => mk('<circle r="9" fill="url(#glow)"/><circle r="1.8" fill="#fff7c0"/>', 1));
+                    return t => { const p = (t % 4) / 4, j = p < .3 ? sn(p / .3 * Math.PI) : 0;
+                        pl(D, X, Y - j * 30 * S, -20 * j, F, 1, Y);
+                        fl.forEach((g, k) => { pl(g, X + F * (50 + k * 22) * S + 30 * S * sn(t * .6 + k * 1.7), Y - (60 + k * 17 % 60) * S - 14 * S * sn(t * .9 + k), 0, 1, 1.4, Y); g.style.opacity = .45 + .55 * sn(t * 2 + k) ** 2 }) };
+                },
+                snowman: c => {
+                    const X = c.x, Y = c.y, F = c.f, S = s(Y), HX = X + F * 250 * S, SX = HX + F * 90 * S,
+                        sm = mk('<circle cy="-14" r="14" fill="#f3f6fb"/><circle cy="-36" r="10.5" fill="#f3f6fb"/><circle cy="-53" r="7.5" fill="#f3f6fb"/><polygon points="0,-54 13,-51 0,-49" fill="#e8892f"/><circle cx="-3" cy="-56" r="1.2" fill="#14151b"/><circle cx="3" cy="-56" r="1.2" fill="#14151b"/>'), hat = mk(HAT, 1);
+                    pl(sm, SX, Y, 0, F, 1.2, Y);
+                    return t => { const p = (t % 10) / 10, mouth = x => [x + F * 46 * S, Y - 56 * S], head = [SX, Y - 62 * S * 1.2]; let x = X, hx, hy, j = 0, fx = F;
+                        if (p < .25) { x = lr(X, HX - F * 46 * S, ez(p / .25)); j = -ab(sn(t * 12)) * 5 * S; [hx, hy] = [HX, Y - 2 * S] }
+                        else if (p < .33) { x = HX - F * 46 * S;[hx, hy] = [HX, Y - 2 * S] }
+                        else if (p < .6) { x = lr(HX - F * 46 * S, SX - F * 90 * S, ez((p - .33) / .27)); j = -ab(sn(t * 12)) * 5 * S;[hx, hy] = mouth(x) }
+                        else if (p < .72) { const u = (p - .6) / .12; x = SX - F * 90 * S; j = -sn(u * Math.PI) * 24 * S; const m = mouth(x); hx = lr(m[0], head[0], u); hy = lr(m[1], head[1], u) - 30 * S * 4 * u * (1 - u) }
+                        else { x = SX - F * 90 * S;[hx, hy] = head }
+                        pl(D, x, Y + j, p > .72 ? -6 : 0, fx, 1, Y); pl(hat, hx, hy, 0, 1, 1.2, Y) };
+                },
+                roll: c => {
+                    const X = c.x, Y = c.y, F = c.f, S = s(Y), pf = [...Array(4)].map(() => mk(PUFF, 1));
+                    return t => { const p = (t % 6) / 6, u = cl((p - .2) / .5, 0, 1), r = 360 * ez(u) * (u < 1 ? 1 : 0), x = X + F * 70 * S * ez(u);
+                        pl(D, x, Y, r, F, 1, Y, -24); pf.forEach((g, k) => { const q = (t * 1.3 + k / 4) % 1, on = p > .2 && p < .7; pl(g, x + (k - 1.5) * 18 * S, Y - (8 + q * 30) * S, 0, 1, 1, Y); g.style.opacity = on ? 1 - q : 0 }) };
+                },
+                dig: c => {
+                    const X = c.x, Y = c.y, F = c.f, S = s(Y), mound = mk('<ellipse rx="26" ry="9" fill="#e9eef8"/>'), bone = mk(BONE, 1), pf = [...Array(5)].map(() => mk('<circle r="3.5" fill="#f3f6fb"/>', 1));
+                    return t => { const p = (t % 6) / 6, d = ab(sn(t * 9)); pl(D, X, Y, 16 + 7 * d, F, 1, Y);
+                        pl(mound, X - F * 62 * S, Y, 0, 1, .4 + p * 1.1, Y);
+                        pf.forEach((g, k) => { const q = (t * 2.2 + k / 5) % 1; pl(g, X + F * (34 - q * 90) * S, Y - (6 + 130 * q * (1 - q)) * S, 0, 1, 1, Y); g.style.opacity = p < .85 ? 1 - q : 0 });
+                        const up = cl((p - .65) / .3, 0, 1); pl(bone, X + F * 48 * S, Y - 2 * S - up * 16 * S, 0, 1, 1, Y); bone.style.opacity = up > 0 ? 1 : 0 };
+                },
+                tail: c => {
+                    const X = c.x, Y = c.y, F = c.f, S = s(Y), st = mk('<text font-size="22" text-anchor="middle">💫</text>', 1);
+                    return t => { const p = (t % 6) / 6, sp = p < .65; const fx = sp ? Math.cos(t * 8) * F : F;
+                        pl(D, X, Y - (sp ? ab(sn(t * 8)) * 6 * S : 0), sp ? 0 : 8 * sn(t * 5), Math.abs(fx) < .12 ? .12 * F : fx, 1, Y); pl(st, X + F * 30 * S, Y - 95 * S, 0, 1, 1.4, Y); st.style.opacity = p > .7 ? 1 : 0 };
+                },
+                howl: c => {
+                    const X = c.x, Y = c.y, F = c.f, S = s(Y), moon = mk('<circle cx="' + (X + F * 150 * S) + '" cy="58" r="26" fill="#f3f6fb" opacity=".92"/><circle cx="' + (X + F * 150 * S + 8) + '" cy="52" r="20" fill="#e3e9f5"/>'), rg = [0, 1, 2].map(() => mk('<circle r="10" fill="none" stroke="#f3f6fb" stroke-width="2"/>', 1));
+                    return t => { const r = -32 - 5 * sn(t * 1.5); pl(D, X, Y, r, F, 1, Y);
+                        rg.forEach((g, k) => { const q = (t * .5 + k / 3) % 1; pl(g, X + F * 13 * S, Y - 75 * S, 0, 1, .3 + q * 2.2, Y); g.style.opacity = (1 - q) * .8 }) };
+                },
+                sled: trek({ prop: SLED, lift: 12, calm: 1, rot: -4 }),
+                logs: trek({ prop: XTREE, ox: -135, front: 0 }),
+                rabbit: trek({ prop: RABBIT, ox: 150, hopProp: 1, pm: 1.1 }),
+                stick: trek({ prop: STICK, ox: 44, oy: -56, front: 1 }),
+                home: c => trek({ fixed: { f: 1, x0: 600, x1: 872, y0: 286, y1: 228 } })(c)
+            };
+            const ORDER = ["fetch", "squirrel", "sled", "firefly", "logs", "snowman", "roll", "rabbit", "dig", "tail", "howl", "stick", "home"];
+            const SP = [[330, 284], [700, 244], [480, 248], [900, 282], [300, 250], [620, 214], [560, 286], [1000, 246], [420, 222], [760, 284], [940, 246]];
+
+            let cur = -1, raf = 0;
+            const dayIdx = () => { const p = new URLSearchParams(location.search).get("dog"); if (p !== null) return cl((+p || 1) - 1, 0, 36); return cl(Math.round((day0(now()) - day0(dateOf(0))) / 864e5), 0, 36) };
+            window.dogDay = function () {
+                const i = dayIdx(); if (i === cur) return; cur = i; cancelAnimationFrame(raf);
+                PR.innerHTML = PF.innerHTML = ""; PR.style.opacity = PF.style.opacity = D.style.opacity = 1;
+                const sp = SP[(i * 7 + 2) % SP.length], f = sp[0] < 420 ? 1 : sp[0] > 780 ? -1 : (i % 2 ? 1 : -1);
+                const name = i === 24 ? "home" : i === 36 ? "howl" : ORDER[i % ORDER.length];
+                const tick = ACTS[name]({ x: sp[0], y: sp[1], f: f, i: i });
+                const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+                if (still) { tick(2.4); return }
+                const t0 = performance.now(); const loop = () => { tick((performance.now() - t0) / 1000); raf = requestAnimationFrame(loop) }; loop();
+            };
+            dogDay();
+        })();
+
+        /* ===== SNOW ===== */
+        (function () {
+            if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+            const c = document.getElementById("snow"), x = c.getContext("2d"); let w, h, f = [];
+            const size = () => { w = c.width = innerWidth; h = c.height = innerHeight }; size(); addEventListener("resize", size);
+            for (let i = 0; i < 70; i++)f.push({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.2 + .6, s: Math.random() * .8 + .3, d: Math.random() * 6 });
+            (function loop() {
+                x.clearRect(0, 0, w, h); x.fillStyle = "rgba(255,255,255,.8)";
+                f.forEach(p => {
+                    p.y += p.s; p.d += .01; p.x += Math.sin(p.d) * .4; if (p.y > h) { p.y = -4; p.x = Math.random() * w }
+                    x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill()
+                });
+                requestAnimationFrame(loop);
+            })();
+        })();
+    </script>
+</body>
+
+</html>
