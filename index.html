@@ -768,6 +768,12 @@ DEPLOYING
         .sstar:before { content: ""; position: absolute; right: 4px; top: 12px; width: 100%; height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, #fff); filter: drop-shadow(0 0 6px #f6c453); }
         .sstar:after { content: ""; position: absolute; right: 0; top: 9px; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px 4px #f6c453; }
         @keyframes shoot { 0% { opacity: 0; transform: translate(0,0) rotate(25deg); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate(440px,205px) rotate(25deg); } }
+
+        .nav { align-items: stretch; }
+        .nav a.dev { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--holly); background: var(--holly); color: #fff; border-radius: 10px; padding: 8px 12px; font: 600 .95rem "Source Serif 4", Georgia, serif; line-height: 1.15; text-decoration: none; }
+        .nav a.dev:hover { filter: brightness(1.1); }
+        .nav a.dev:focus-visible, .nav button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+        @media (max-width: 460px) { .nav { gap: 6px; } .nav button { padding: 8px 9px; font-size: .88rem; } .nav a.dev { padding: 8px 6px; font-size: .88rem; } .card { padding: 20px 16px 22px; } }
     </style>
 </head>
 
@@ -1179,7 +1185,7 @@ DEPLOYING
                 '<blockquote>' + V[i][1] + '<cite>' + V[i][0] + ' (KJV)</cite></blockquote>' +
                 '<div class="media" id="med" style="--bg:' + th.bg + '"></div>' +
                 '<p class="treat">' + (o.note || line) + '</p>' +
-                '<div class="nav"><button type="button" id="pv">‹ Earlier</button><button type="button" id="nx">Later ›</button></div>';
+                '<div class="nav"><button type="button" id="pv">‹ Earlier</button><a class="dev" href="https://wels.net/dev-daily/" target="_blank" rel="noopener" aria-label="Read the daily devotion (opens in a new tab)">Daily devotion</a><button type="button" id="nx">Later ›</button></div>';
             mediaInto(document.getElementById("med"), i, th);
             let pj = -1, nj = -1;
             for (let j = i - 1; j >= 0; j--) if (unlocked(j)) { pj = j; break; }
