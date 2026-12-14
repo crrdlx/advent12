@@ -83,6 +83,11 @@ OTHER THINGS YOU CAN EDIT (all in the script)
   Title and footer: the h1 and footer tags in the page body.
   Winter scene: the SVG inside the div with class "scene" near the bottom of
           the page. Trees are the <use href="#pine"> lines (x, y, size).
+  Interactive extras: sparkles when a door opens, Earlier/Later buttons (and
+          the left/right arrow keys) inside a pop-up, "Go to today's door" in the
+          menu, an opened-doors counter, and a lab you can tap (he wags and sends
+          hearts, and gives a rare idle wag). All motion stops for visitors with
+          reduced motion turned on.
   Menu and About: the hamburger menu (top-left) opens the About popup. Its
           text lives in the dialog with id="about" and the devotions link is
           in the menu panel and at the end of that popup.
@@ -583,29 +588,6 @@ DEPLOYING
             font-size: 1.05rem
         }
 
-        .devotion {
-            margin: 16px 0 0;
-        }
-
-        .devotion-btn {
-            display: inline-block;
-            padding: 9px 15px;
-            border-radius: 10px;
-            background: var(--pine);
-            color: var(--snow);
-            text-decoration: none;
-            font: 600 .95rem "Source Serif 4", Georgia, serif;
-        }
-
-        .devotion-btn:hover {
-            filter: brightness(1.1);
-        }
-
-        .devotion-btn:focus-visible {
-            outline: 3px solid var(--gold);
-            outline-offset: 2px;
-        }
-
         .close {
             float: right;
             border: 0;
@@ -762,17 +744,43 @@ DEPLOYING
         /* winter scene at the bottom */
         .scene { position: relative; z-index: 1; height: clamp(190px, 26vw, 340px); line-height: 0; margin-top: -8px; }
         .scene svg { display: block; width: 100%; height: 100%; }
+
+        /* interactive extras */
+        #fx { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+        .b:active:not(.lock) { transform: scale(.94); }
+        .b.pop { animation: popk .4s; }
+        @keyframes popk { 50% { transform: scale(1.18) rotate(-4deg); } }
+        .b.ping { animation: bounce .6s 3; }
+        @keyframes bounce { 50% { transform: translateY(-14px); } }
+        .nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; }
+        .nav button { border: 1px solid #cfc6aa; background: #fff; border-radius: 10px; padding: 8px 14px; font: 600 .95rem "Source Serif 4", Georgia, serif; color: var(--ink); cursor: pointer; }
+        .nav button:disabled { opacity: .35; cursor: default; }
+        .tail { transform-box: fill-box; transform-origin: 100% 40%; transform: rotate(8deg); }
+        .lab.wag .tail { animation: wag .4s ease-in-out 4; }
+        .lab.happy .tail { animation: wag .22s ease-in-out 12; }
+        @keyframes wag { 0%, 100% { transform: rotate(10deg); } 50% { transform: rotate(-26deg); } }
+        @media (prefers-reduced-motion: reduce) { .b.pop, .b.ping, .lab .tail { animation: none !important; } }
+
+        /* hand-drawn pop-up art and shooting stars */
+        .art { margin: 0 0 16px; border-radius: 12px; overflow: hidden; line-height: 0; }
+        .art svg { display: block; width: 100%; height: auto; }
+        .sstar { position: fixed; z-index: 6; left: var(--x); top: var(--y); width: 120px; height: 28px; cursor: pointer; transform: rotate(25deg); animation: shoot 1.9s cubic-bezier(.3,.1,.6,1) forwards; }
+        .sstar:before { content: ""; position: absolute; right: 4px; top: 12px; width: 100%; height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, #fff); filter: drop-shadow(0 0 6px #f6c453); }
+        .sstar:after { content: ""; position: absolute; right: 0; top: 9px; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px 4px #f6c453; }
+        @keyframes shoot { 0% { opacity: 0; transform: translate(0,0) rotate(25deg); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate(440px,205px) rotate(25deg); } }
     </style>
 </head>
 
 <body>
     <canvas id="snow" aria-hidden="true"></canvas>
+    <canvas id="fx" aria-hidden="true"></canvas>
     <main>
         <h1 id="title">Advent and 12 Days of Christmas 2026-27</h1>
         <p class="sub">Twenty-four days of anticipation, twelve days of celebrating.</p>
         <div class="counts">
             <div class="cd"><b id="cdX">–</b><span id="lbX">until Christmas</span></div>
             <div class="cd"><b id="cdE">–</b><span id="lbE">until Epiphany</span></div>
+            <div class="cd"><b id="cdO">0</b><span>of 37 doors opened</span></div>
         </div>
         <h2>Advent Lane</h2>
         <p class="note">December 1–24 · one door a day</p>
@@ -801,7 +809,6 @@ DEPLOYING
                     <polygon points="0,-100 -9,-81 9,-81" fill="#f3f6fb"/>
                 </g>
                 <g id="labshape">
-                    <path d="M-30 -13 C-42 -13 -52 -9 -57 -3 C-50 -1 -42 -4 -28 -4Z"/>
                     <ellipse cx="-14" cy="-21" rx="22" ry="20"/>
                     <ellipse cx="-6" cy="-4" rx="13" ry="4.5"/>
                     <path d="M-12 -38 C0 -52 8 -60 16 -68 L32 -58 C30 -44 28 -26 24 -6 L4 -6 C-4 -20 -6 -30 -12 -38Z"/>
@@ -829,9 +836,9 @@ DEPLOYING
             </g>
             <path d="M0 275 C200 255 420 270 620 268 C820 266 1000 252 1200 270 L1200 300 L0 300Z" fill="#e9eef8"/>
             <use href="#pine" transform="translate(55 294) scale(1.5)" style="--g:#1f4a3d"/><use href="#pine" transform="translate(150 290) scale(1.15)" style="--g:#1f4a3d"/><use href="#pine" transform="translate(1150 294) scale(1.5)" style="--g:#1f4a3d"/><use href="#pine" transform="translate(1055 291) scale(1.2)" style="--g:#1f4a3d"/><use href="#pine" transform="translate(1190 296) scale(1.15)" style="--g:#1f4a3d"/><use href="#pine" transform="translate(520 296) scale(0.8)" style="--g:#1f4a3d"/><use href="#pine" transform="translate(590 296) scale(0.6)" style="--g:#1f4a3d"/>
-                    <g id="props"></g>
-            <g id="dog" transform="translate(395 290) scale(.5)">
+                    <g class="lab" style="cursor:pointer" transform="translate(395 290) scale(.5)">
                 <ellipse cx="-4" cy="1" rx="44" ry="4.5" fill="#b9c7e6" opacity=".85"/>
+                <g class="tail"><path d="M-30 -13 C-42 -13 -52 -9 -57 -3 C-50 -1 -42 -4 -28 -4Z" fill="#59608a" stroke="#59608a" stroke-width="3" stroke-linejoin="round"/><path d="M-30 -13 C-42 -13 -52 -9 -57 -3 C-50 -1 -42 -4 -28 -4Z" fill="#14151b"/></g>
                 <use href="#labshape" style="fill:#59608a;stroke:#59608a;stroke-width:3;stroke-linejoin:round"/>
                 <use href="#labshape" style="fill:#14151b"/>
                 <path d="M15 -56 C21 -52 27 -51 31 -52 L31 -47 C26 -45 19 -46 14 -50Z" fill="#b8322f"/>
@@ -843,19 +850,19 @@ DEPLOYING
                 <path d="M33 -55 C38 -53.5 43 -54 47 -55.5" stroke="#3a3d52" stroke-width="1" fill="none" stroke-linecap="round"/>
                 <path d="M19 -71 C11 -70 8 -58 12 -52 C17 -52 22 -59 23 -67Z" fill="#0b0c10" stroke="#3a3d52" stroke-width=".8" stroke-linejoin="round"/>
             </g>
-            <g id="propsF"></g>
         </svg>
     </div>
     <div class="testbar" id="tb"><b>Test mode</b>
         <label><input type="checkbox" id="tAll"> Unlock all doors (ignore dates)</label>
         <label>Pretend today is <input type="date" id="tDate"></label>
-        <button id="tReset">Reset opened doors</button>
+        <button id="tReset">Reset opened doors</button> <button id="tStar">Shooting star</button>
     </div>
     <div class="tip" id="tip" role="status"></div>
     <nav class="menu" aria-label="Menu">
         <button class="burger" id="menuBtn" aria-label="Menu" aria-expanded="false"
             aria-controls="menuPanel"><span></span><span></span><span></span></button>
         <div class="menu-panel" id="menuPanel" hidden>
+            <button type="button" id="goToday">Go to today's door</button>
             <button type="button" id="openAbout">About this calendar</button>
             <a href="https://wels.net/dev-daily/" target="_blank" rel="noopener">Daily devotions (opens in a new
                 tab)</a>
@@ -870,10 +877,7 @@ DEPLOYING
                 Advent
                 (December 1–24), then Christmas Day opens the twelve days of Christmas, which run through January 5, and
                 the last door opens on Epiphany, January 6.</p>
-            <p>Each door opens at midnight on its date, by the clock where you are.</p>
-            <p>Once a door opens, it also includes a button for the <a href="https://wels.app/devotion/dd/0000"
-                    target="_blank" rel="noopener">WELS daily devotion</a> (opens in a new tab). Every day uses that
-                same link, so it always opens today's devotion.</p>
+            <p>Each door opens at midnight on its date, by the clock where you are. </p>
 
             <h4>Christmas: God keeps his promise</h4>
             <p>Christmas celebrates the birth of Jesus, God's own Son becoming a person like you and me. The Bible does
@@ -912,7 +916,7 @@ DEPLOYING
                 preparation. Then Christmas begins on December 25 and lasts twelve days, through January 5, the night
                 traditionally called Twelfth Night. In this calendar December 25 is Day 1 and January 5 is Day 12.</p>
             <p>January 6 is Epiphany, meaning "appearing." It remembers the wise men who followed the star to worship
-                the child (Matthew 2), and Christ revealed to all the nations.</p>
+                the child (Matthew 2), and Christ revealed to all the nations. The season also remembers the baptism of Jesus, when the heavens were opened and the Spirit of God descended like a dove (Matthew 3:16).</p>
             <p>The song "The Twelve Days of Christmas" is an English carol, first printed in 1780. Its gifts, from the
                 partridge to the drummers, add up to 364. It's a fun way to keep the celebration going, so each of the
                 twelve days here names its gift.</p>
@@ -1102,7 +1106,6 @@ DEPLOYING
             };
             set("cdX", "lbX", x, "until Christmas", "Merry Christmas!");
             set("cdE", "lbE", e, "until Epiphany", "Epiphany: the star arrives");
-            window.dogDay && window.dogDay();
         }
         refresh(); setInterval(refresh, 60000);
 
@@ -1114,7 +1117,11 @@ DEPLOYING
                 b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
                 say("This door opens " + short(dateOf(i)) + " 🎁"); return;
             }
-            show(i); seen[i] = 1; save(); refresh();
+            const r = b.getBoundingClientRect();
+            b.classList.add("pop"); setTimeout(() => b.classList.remove("pop"), 450);
+            burst(r.left + r.width / 2, r.top + r.height / 2);
+            seen[i] = 1; save(); refresh();
+            setTimeout(() => show(i), matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 420);
         }
         let cache = {}; try { cache = JSON.parse(localStorage.getItem("advent-media-" + Y) || "{}") } catch (e) { }
         function mediaInto(el, i, th) {
@@ -1168,12 +1175,18 @@ DEPLOYING
             document.getElementById("card").innerHTML =
                 '<button class="close" aria-label="Close" onclick="dlg.close()">×</button>' +
                 '<h3>' + title + '</h3><p class="when">' + sub + fmt(d) + '</p>' +
+                (art(i) ? '<div class="art">' + art(i) + '</div>' : '') +
                 '<blockquote>' + V[i][1] + '<cite>' + V[i][0] + ' (KJV)</cite></blockquote>' +
                 '<div class="media" id="med" style="--bg:' + th.bg + '"></div>' +
                 '<p class="treat">' + (o.note || line) + '</p>' +
-                '<p class="devotion"><a class="devotion-btn" href="https://wels.app/devotion/dd/0000" target="_blank" rel="noopener">WELS daily devotion &rarr;</a></p>';
+                '<div class="nav"><button type="button" id="pv">‹ Earlier</button><button type="button" id="nx">Later ›</button></div>';
             mediaInto(document.getElementById("med"), i, th);
-            dlg.showModal();
+            let pj = -1, nj = -1;
+            for (let j = i - 1; j >= 0; j--) if (unlocked(j)) { pj = j; break; }
+            for (let j = i + 1; j < 37; j++) if (unlocked(j)) { nj = j; break; }
+            const go = (id, j) => { const nb = document.getElementById(id); if (j < 0) nb.disabled = true; else nb.onclick = () => { seen[j] = 1; save(); refresh(); show(j); }; };
+            go("pv", pj); go("nx", nj);
+            if (!dlg.open) dlg.showModal();
         }
         const dlg = document.getElementById("dlg");
         dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close() });
@@ -1190,6 +1203,127 @@ DEPLOYING
             ab.addEventListener("click", e => { if (e.target === ab) ab.close() });
         }
 
+        /* ===== INTERACTIVE EXTRAS ===== */
+        function burst(x, y, kind) { // sparkles when a door opens, hearts when the pup is petted
+            if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+            const heart = kind === "heart", c = document.getElementById("fx"), g = c.getContext("2d");
+            c.width = innerWidth; c.height = innerHeight;
+            const cols = ["#f6c453", "#f3f6fb", "#b8322f", "#7fc8d9"];
+            const ps = Array.from({ length: heart ? 9 : 36 }, () => ({ x, y, vx: (Math.random() - .5) * (heart ? 3 : 9), vy: heart ? -(Math.random() * 1.5 + 1) : -(Math.random() * 7 + 2), r: Math.random() * 4 + 2, c: cols[Math.floor(Math.random() * cols.length)] }));
+            let t = 0;
+            (function f() {
+                g.clearRect(0, 0, c.width, c.height); t++;
+                ps.forEach(p => {
+                    p.x += p.vx; p.y += p.vy; if (!heart) p.vy += .25;
+                    g.globalAlpha = Math.max(0, 1 - t / (heart ? 80 : 55));
+                    if (heart) { g.font = "20px serif"; g.fillText("❤️", p.x, p.y); } else { g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); }
+                });
+                if (t < 80) requestAnimationFrame(f); else g.clearRect(0, 0, c.width, c.height);
+            })();
+        }
+        {   // the lab: a rare idle tail wag, a happy wag when petted
+            const lab = document.querySelector(".lab");
+            const wag = (cls, ms) => { lab.classList.add(cls); setTimeout(() => lab.classList.remove(cls), ms); };
+            if (!matchMedia("(prefers-reduced-motion:reduce)").matches)
+                (function idle() { setTimeout(() => { wag("wag", 1700); idle(); }, 12000 + Math.random() * 13000); })();
+            lab.addEventListener("click", () => {
+                wag("happy", 2800);
+                const r = lab.getBoundingClientRect();
+                burst(r.left + r.width / 2, r.top + r.height * .15, "heart");
+                say("Woof! 🐾");
+            });
+        }
+        function goToday() { // scroll to today's door (or the latest unlocked one) and bounce it
+            const t = day0(now()).getTime();
+            let k = btns.findIndex((_, i) => day0(dateOf(i)).getTime() === t);
+            if (k < 0) for (let i = 0; i < 37; i++) if (unlocked(i)) k = i;
+            if (k < 0) { say("The first door opens " + short(dateOf(0)) + " 🎁"); return; }
+            btns[k].scrollIntoView({ behavior: "smooth", block: "center" });
+            btns[k].classList.add("ping"); setTimeout(() => btns[k].classList.remove("ping"), 2000);
+        }
+        document.getElementById("goToday").onclick = goToday;
+        if (btns.some(b => b.classList.contains("today"))) setTimeout(goToday, 900);
+        dlg.addEventListener("keydown", e => {
+            if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+            const nb = document.getElementById(e.key === "ArrowLeft" ? "pv" : "nx"); if (nb && !nb.disabled) nb.click();
+        });
+        { // opened-doors counter (wraps refresh)
+            const upd = () => { document.getElementById("cdO").textContent = Object.keys(seen).length; };
+            const base = refresh; refresh = function () { base(); upd(); }; upd();
+        }
+
+        /* ===== HAND-DRAWN ART (Christmas Day nativity, Epiphany baptism) ===== */
+        const ART_NATIVITY = `<svg viewBox="0 0 560 220" role="img" aria-label="Nativity: Mary and Joseph beside the baby Jesus in the manger beneath the star of Bethlehem">
+<defs><linearGradient id="nsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1233"/><stop offset="1" stop-color="#34447f"/></linearGradient>
+<radialGradient id="ngl"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>
+<rect width="560" height="220" fill="url(#nsk)"/>
+<g fill="#fff" opacity=".8"><circle cx="40" cy="30" r="1.4"/><circle cx="95" cy="62" r="1"/><circle cx="150" cy="22" r="1.3"/><circle cx="420" cy="26" r="1.4"/><circle cx="480" cy="64" r="1"/><circle cx="525" cy="30" r="1.3"/><circle cx="360" cy="52" r="1"/><circle cx="200" cy="55" r="1"/></g>
+<polygon points="280,42 236,160 324,160" fill="#ffe9a8" opacity=".13"/>
+<circle cx="280" cy="38" r="42" fill="url(#ngl)" opacity=".6"/>
+<path d="M280 8 L286 30 L308 38 L286 46 L280 68 L274 46 L252 38 L274 30Z" fill="#ffe9a8"/>
+<path d="M0 168 C90 140 170 150 250 164 C350 148 450 135 560 158 L560 220 L0 220Z" fill="#1d2858"/>
+<path d="M0 192 C140 184 420 184 560 192 L560 220 L0 220Z" fill="#4a3b32"/>
+<rect x="172" y="98" width="212" height="96" fill="#171330" opacity=".85"/>
+<circle cx="280" cy="170" r="78" fill="url(#ngl)" opacity=".5"/>
+<rect x="166" y="94" width="9" height="102" fill="#6b4429"/><rect x="381" y="94" width="9" height="102" fill="#6b4429"/>
+<polygon points="146,102 278,60 410,102 402,112 278,76 154,112" fill="#8a6a3a"/>
+<polygon points="146,102 278,60 410,102 405,106 278,66 151,106" fill="#f3f6fb"/>
+<ellipse cx="190" cy="193" rx="12" ry="7" fill="#f3f6fb"/><circle cx="180" cy="188" r="4.5" fill="#3a2d2a"/>
+<ellipse cx="364" cy="184" rx="17" ry="10" fill="#6b6360"/><ellipse cx="381" cy="174" rx="8" ry="5.5" fill="#6b6360"/><polygon points="378,170 380,160 384,170" fill="#6b6360"/>
+<path d="M252 180 L308 180 L300 195 L260 195Z" fill="#8a5a33"/>
+<ellipse cx="280" cy="179" rx="28" ry="6" fill="#e0b85a"/>
+<circle cx="280" cy="170" r="24" fill="url(#ngl)"/>
+<ellipse cx="282" cy="174" rx="14" ry="7" fill="#f3f0e6"/><circle cx="269" cy="172" r="6" fill="#e8b98c"/><circle cx="269" cy="172" r="10" fill="none" stroke="#f6c453" stroke-width="1.5"/>
+<path d="M204 196 C204 166 214 152 228 152 C242 152 248 168 250 196Z" fill="#2f5fa8"/>
+<circle cx="230" cy="143" r="11" fill="#dbe6f7"/><circle cx="233" cy="144" r="7" fill="#e8b98c"/>
+<ellipse cx="251" cy="172" rx="5" ry="3.5" fill="#e8b98c"/>
+<path d="M316 196 L320 142 C320 134 346 134 346 142 L352 196Z" fill="#8a5a33"/>
+<circle cx="333" cy="128" r="9" fill="#e8b98c"/><path d="M324 125 C324 112 343 112 343 125Z" fill="#7a3b2e"/><path d="M326 130 C328 142 339 142 341 130 C337 134 330 134 326 130Z" fill="#4a2c1a"/>
+<line x1="358" y1="196" x2="358" y2="116" stroke="#5a3a2a" stroke-width="3" stroke-linecap="round"/>
+</svg>`;
+        const ART_BAPTISM = `<svg viewBox="0 0 560 220" role="img" aria-label="The baptism of Jesus in the Jordan: John the Baptist and Jesus in the river as a dove descends in a beam of light">
+<defs><linearGradient id="bsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b86c9"/><stop offset=".6" stop-color="#cfe0f5"/><stop offset="1" stop-color="#f3d9a8"/></linearGradient>
+<linearGradient id="bbm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4" stop-opacity=".85"/><stop offset="1" stop-color="#fff3c4" stop-opacity=".1"/></linearGradient>
+<radialGradient id="bgl"><stop offset="0" stop-color="#fff8d6"/><stop offset="1" stop-color="#fff8d6" stop-opacity="0"/></radialGradient></defs>
+<rect width="560" height="220" fill="url(#bsk)"/>
+<path d="M0 150 C80 118 170 130 250 142 C340 126 450 112 560 140 L560 220 L0 220Z" fill="#8fa8c9"/>
+<polygon points="250,0 330,0 318,150 262,150" fill="url(#bbm)"/>
+<g fill="#fff" opacity=".92"><ellipse cx="170" cy="16" rx="78" ry="17"/><ellipse cx="395" cy="18" rx="88" ry="17"/><ellipse cx="250" cy="6" rx="42" ry="10"/><ellipse cx="335" cy="6" rx="42" ry="10"/></g>
+<path d="M0 156 C60 142 150 148 196 166 L196 220 L0 220Z" fill="#6e8f5a"/>
+<path d="M380 160 C440 140 500 144 560 150 L560 220 L380 220Z" fill="#6e8f5a"/>
+<rect x="486" y="112" width="6" height="44" fill="#5a3a2a"/><circle cx="489" cy="104" r="22" fill="#4f7a4a"/><rect x="440" y="124" width="5" height="34" fill="#5a3a2a"/><circle cx="442" cy="118" r="15" fill="#5f8a55"/>
+<path d="M205 192 L211 126 C211 114 239 114 239 126 L245 192Z" fill="#8b6a3d"/><rect x="209" y="152" width="32" height="5" fill="#3a2214"/>
+<circle cx="225" cy="106" r="12" fill="#3a2214"/><circle cx="225" cy="107" r="8" fill="#c99a6b"/>
+<path d="M237 130 C252 122 262 116 270 110" stroke="#c99a6b" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="272" cy="108" r="4.5" fill="#c99a6b"/>
+<path d="M276 172 L278 126 C278 116 302 116 302 126 L304 172Z" fill="#f3f6fb"/>
+<circle cx="290" cy="110" r="9" fill="#c99a6b"/><path d="M280 110 C280 98 300 98 300 110 L300 116 C298 107 282 107 280 116Z" fill="#4a2c1a"/><path d="M283 113 C285 123 295 123 297 113 C293 116 287 116 283 113Z" fill="#4a2c1a"/>
+<ellipse cx="290" cy="140" rx="7" ry="4" fill="#c99a6b"/>
+<circle cx="290" cy="108" r="17" fill="none" stroke="#f6c453" stroke-width="2"/>
+<circle cx="290" cy="60" r="38" fill="url(#bgl)"/>
+<g transform="translate(290 58)"><path d="M-4 -2 C-18 -22 -34 -24 -46 -16 C-34 -14 -24 -6 -10 6Z" fill="#fff" stroke="#cfd8ea" stroke-width=".8"/><path d="M4 -2 C18 -22 34 -24 46 -16 C34 -14 24 -6 10 6Z" fill="#fff" stroke="#cfd8ea" stroke-width=".8"/><path d="M-5 -8 L0 -24 L5 -8Z" fill="#fff" stroke="#cfd8ea" stroke-width=".8"/><ellipse cx="0" cy="2" rx="9" ry="12" fill="#fff" stroke="#cfd8ea" stroke-width=".8"/><circle cx="0" cy="15" r="5" fill="#fff" stroke="#cfd8ea" stroke-width=".8"/><path d="M-2 19 L2 19 L0 25Z" fill="#e6a64a"/><circle cx="2" cy="14" r=".9" fill="#333"/></g>
+<rect x="0" y="166" width="560" height="54" fill="#3f6fa5"/><rect x="0" y="166" width="560" height="8" fill="#5b8cc0" opacity=".6"/>
+<g fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.6" stroke-linecap="round"><path d="M20 180 q15 -6 30 0 t30 0"/><path d="M200 186 q15 -6 30 0 t30 0 t30 0"/><path d="M330 178 q15 -6 30 0 t30 0"/><path d="M60 200 q15 -6 30 0 t30 0 t30 0"/><path d="M250 205 q15 -6 30 0 t30 0"/><path d="M440 196 q15 -6 30 0 t30 0"/><path d="M262 168 q28 7 56 0" stroke-opacity=".6"/></g>
+</svg>`;
+        function art(i) { return i === 24 ? ART_NATIVITY : i === 36 ? ART_BAPTISM : ""; }
+
+        /* ===== SHOOTING STARS: tap one to make a wish ===== */
+        function shoot() {
+            const s = document.createElement("div");
+            s.className = "sstar"; s.setAttribute("role", "button"); s.setAttribute("aria-label", "Shooting star: make a wish");
+            s.style.setProperty("--x", (5 + Math.random() * 40) + "vw"); s.style.setProperty("--y", (4 + Math.random() * 22) + "vh");
+            s.onclick = () => {
+                const r = s.getBoundingClientRect();
+                burst(r.left + r.width / 2, r.top + r.height / 2);
+                say(["Make a wish ✨", "Wished on a star 🌠", "Whatever you wished, God hears you 🙏"][Math.floor(Math.random() * 3)]);
+                s.remove();
+            };
+            s.addEventListener("animationend", () => s.remove());
+            document.body.append(s);
+        }
+        if (!matchMedia("(prefers-reduced-motion:reduce)").matches)
+            (function nextStar() { setTimeout(() => { if (!document.hidden) shoot(); nextStar(); }, 14000 + Math.random() * 20000); })();
+        document.getElementById("tStar").onclick = shoot;
+
         /* ===== TEST PANEL: add ?test=1 to the URL to show it ===== */
         if (q.has("test") || TEST.all || TEST.date) {
             const ta = document.getElementById("tAll"), td = document.getElementById("tDate");
@@ -1198,124 +1332,6 @@ DEPLOYING
             td.onchange = () => { TEST.date = td.value; refresh() };
             document.getElementById("tReset").onclick = () => { seen = {}; cache = {}; try { localStorage.removeItem("advent-" + Y); localStorage.removeItem("advent-media-" + Y) } catch (e) { } refresh() };
         }
-
-        /* ===== DOG OF THE DAY: a new spot and a new trick for every door =====
-           Add ?dog=N to the URL (N = 1 to 37) to preview any day's trick.
-           To add a trick: add an entry to ACTS below and put its name in ORDER. */
-        (function () {
-            const NS = "http://www.w3.org/2000/svg", PR = document.getElementById("props"), PF = document.getElementById("propsF"), D = document.getElementById("dog");
-            const sn = Math.sin, ab = Math.abs, cl = (v, a, b) => Math.min(b, Math.max(a, v)), lr = (a, b, t) => a + (b - a) * t, ez = t => t * t * (3 - 2 * t);
-            const s = y => Math.max(.15, .5 * (y - 150) / 142);            // depth: higher on the hill = farther = smaller
-            const pl = (e, x, y, r, fx, m, gy, pv) => { fx = fx || 1; pv = pv || 0; const S = s(gy || y) * (m || 1); e.setAttribute("transform", "translate(" + x + " " + (y + pv * S) + ") rotate(" + ((r || 0) * fx) + ") scale(" + S * fx + " " + S + ") translate(0 " + (-pv) + ")") };
-            const mk = (h, f) => { const g = document.createElementNS(NS, "g"); g.innerHTML = h; (f ? PF : PR).appendChild(g); return g };
-            const BALL = '<circle r="6" fill="#d8392f"/><path d="M-5 -2 Q0 2 5 -2" stroke="#fff" fill="none" stroke-width="1.3"/>';
-            const PUFF = '<circle r="5" fill="#f3f6fb"/>';
-            const HAT = '<rect x="-9" y="-3" width="18" height="3" fill="#14151b"/><rect x="-6" y="-14" width="12" height="12" fill="#14151b"/><rect x="-6" y="-7" width="12" height="2.5" fill="#b8322f"/>';
-            const TREE = '<use href="#pine" style="--g:#1f4a3d"/>';
-            const RABBIT = '<ellipse cx="0" cy="-8" rx="11" ry="8" fill="#f3f6fb"/><circle cx="10" cy="-14" r="6" fill="#f3f6fb"/><ellipse cx="8" cy="-27" rx="2.4" ry="8" fill="#f3f6fb"/><ellipse cx="13" cy="-26" rx="2.2" ry="7" fill="#dfe6f3"/><circle cx="-11" cy="-8" r="3.6" fill="#fff"/><circle cx="13" cy="-15" r="1.2" fill="#14151b"/>';
-            const SLED = '<path d="M-44 -2 H40 Q50 -2 48 -12" stroke="#8a5a35" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="-38" y="-10" width="76" height="6" rx="3" fill="#b8322f"/>';
-            const XTREE = '<polygon points="0,-60 -16,-22 16,-22" fill="#2f5d50"/><polygon points="0,-34 -22,0 22,0" fill="#2f5d50"/><circle cx="-6" cy="-14" r="2.5" fill="#f6c453"/><circle cx="7" cy="-26" r="2.5" fill="#b8322f"/><circle cx="-2" cy="-42" r="2" fill="#f6c453"/><path d="M0 -10 L150 -42" stroke="#c9a066" stroke-width="1.6" fill="none"/>';
-            const STICK = '<rect x="-42" y="-3" width="100" height="6" rx="3" fill="#7a4b2a" transform="rotate(-8)"/>';
-            const BONE = '<rect x="-9" y="-2" width="18" height="4" rx="2" fill="#f3ead2"/><circle cx="-9" cy="-2.5" r="3" fill="#f3ead2"/><circle cx="-9" cy="2.5" r="3" fill="#f3ead2"/><circle cx="9" cy="-2.5" r="3" fill="#f3ead2"/><circle cx="9" cy="2.5" r="3" fill="#f3ead2"/>';
-
-            // A trek is a trick where the dog travels along a path, drifting toward or away from the viewer.
-            const trek = (o) => c => {
-                const F = o.fixed ? o.fixed.f : c.f, x0 = o.fixed ? o.fixed.x0 : (F > 0 ? 150 + c.i % 4 * 40 : 1050 - c.i % 4 * 40), x1 = o.fixed ? o.fixed.x1 : x0 + F * 380;
-                const near = o.fixed ? 0 : c.i % 2, y0 = o.fixed ? o.fixed.y0 : (near ? 216 + c.i % 3 * 6 : 284), y1 = o.fixed ? o.fixed.y1 : (near ? 284 : 216 + c.i % 3 * 6);
-                const P = o.prop ? mk(o.prop, o.front) : null;
-                return t => {
-                    const u = (t % 9) / 9, w = cl(u / .9, 0, 1), X = lr(x0, x1, w), Y = lr(y0, y1, w), S = s(Y), walking = w < 1;
-                    const hop = walking ? -ab(sn(t * 10)) * (o.calm ? 1.5 : 5) * S : 0, op = Math.min(1, u / .06, (1 - u) / .08);
-                    D.style.opacity = PR.style.opacity = PF.style.opacity = op;
-                    pl(D, X, Y + hop - (o.lift || 0) * S, o.rot || 0, F, 1, Y);
-                    if (P) { const px = X + F * (o.ox || 0) * S, hp = o.hopProp ? -ab(sn(t * 10 + 1)) * 16 * S : 0; pl(P, px, Y + (o.oy || 0) * S + hp, 0, F, o.pm || 1, Y) }
-                };
-            };
-
-            const ACTS = {
-                fetch: c => {
-                    const b = mk(BALL, 1), X = c.x, Y = c.y, F = c.f, S = s(Y), R = 340 * S * F, mx = (x, fx) => [x + fx * 46 * S, Y - 56 * S];
-                    return t => {
-                        const p = (t % 8) / 8; let x = X, fx = F, bx, by, hop = 0;
-                        if (p < .12) [bx, by] = mx(X, F);
-                        else if (p < .45) { const u = (p - .12) / .33; bx = lr(X + F * 46 * S, X + R, u); by = lr(Y - 56 * S, Y - 6 * S, u) - 90 * S * 4 * u * (1 - u) }
-                        else if (p < .52) { bx = X + R; by = Y - 6 * S; x = X + R }
-                        else if (p < .55) { x = X + R; [bx, by] = mx(x, F) }
-                        else if (p < .88) { const u = (p - .55) / .33; fx = -F; x = lr(X + R, X, ez(u)); [bx, by] = mx(x, fx); hop = -ab(sn(t * 14)) * 6 * S }
-                        else { fx = -F;[bx, by] = mx(X, fx) }
-                        if (p > .15 && p < .45) { x = lr(X, X + R, ez(cl((p - .15) / .3, 0, 1))); hop = -ab(sn(t * 14)) * 6 * S }
-                        pl(D, x, Y + hop, 0, fx, 1, Y); pl(b, bx, by, 0, 1, 1, Y);
-                    };
-                },
-                squirrel: c => {
-                    const X = c.x, Y = c.y, F = c.f, S = s(Y), tr = mk('<g>' + TREE + '<g class="sq"><ellipse rx="6" ry="4" fill="#8a4b25"/><circle cx="5" cy="-3" r="3" fill="#8a4b25"/><path d="M-5 0 C-14 -4 -12 -16 -6 -14" stroke="#8a4b25" fill="none" stroke-width="3" stroke-linecap="round"/></g></g>'), sq = tr.querySelector(".sq");
-                    pl(tr, X + F * 140 * S, Y, 0, 1, 1.5, Y);
-                    return t => { sq.setAttribute("transform", "translate(" + (12 + 6 * sn(t * .7)) + " " + (-58 + 22 * sn(t * 1.1)) + ")");
-                        const j = ab(sn(t * 4.5)); pl(D, X, Y - j * 14 * S, -14 * j, F, 1, Y) };
-                },
-                firefly: c => {
-                    const X = c.x, Y = c.y, F = c.f, S = s(Y), fl = [...Array(7)].map(() => mk('<circle r="9" fill="url(#glow)"/><circle r="1.8" fill="#fff7c0"/>', 1));
-                    return t => { const p = (t % 4) / 4, j = p < .3 ? sn(p / .3 * Math.PI) : 0;
-                        pl(D, X, Y - j * 30 * S, -20 * j, F, 1, Y);
-                        fl.forEach((g, k) => { pl(g, X + F * (50 + k * 22) * S + 30 * S * sn(t * .6 + k * 1.7), Y - (60 + k * 17 % 60) * S - 14 * S * sn(t * .9 + k), 0, 1, 1.4, Y); g.style.opacity = .45 + .55 * sn(t * 2 + k) ** 2 }) };
-                },
-                snowman: c => {
-                    const X = c.x, Y = c.y, F = c.f, S = s(Y), HX = X + F * 250 * S, SX = HX + F * 90 * S,
-                        sm = mk('<circle cy="-14" r="14" fill="#f3f6fb"/><circle cy="-36" r="10.5" fill="#f3f6fb"/><circle cy="-53" r="7.5" fill="#f3f6fb"/><polygon points="0,-54 13,-51 0,-49" fill="#e8892f"/><circle cx="-3" cy="-56" r="1.2" fill="#14151b"/><circle cx="3" cy="-56" r="1.2" fill="#14151b"/>'), hat = mk(HAT, 1);
-                    pl(sm, SX, Y, 0, F, 1.2, Y);
-                    return t => { const p = (t % 10) / 10, mouth = x => [x + F * 46 * S, Y - 56 * S], head = [SX, Y - 62 * S * 1.2]; let x = X, hx, hy, j = 0, fx = F;
-                        if (p < .25) { x = lr(X, HX - F * 46 * S, ez(p / .25)); j = -ab(sn(t * 12)) * 5 * S; [hx, hy] = [HX, Y - 2 * S] }
-                        else if (p < .33) { x = HX - F * 46 * S;[hx, hy] = [HX, Y - 2 * S] }
-                        else if (p < .6) { x = lr(HX - F * 46 * S, SX - F * 90 * S, ez((p - .33) / .27)); j = -ab(sn(t * 12)) * 5 * S;[hx, hy] = mouth(x) }
-                        else if (p < .72) { const u = (p - .6) / .12; x = SX - F * 90 * S; j = -sn(u * Math.PI) * 24 * S; const m = mouth(x); hx = lr(m[0], head[0], u); hy = lr(m[1], head[1], u) - 30 * S * 4 * u * (1 - u) }
-                        else { x = SX - F * 90 * S;[hx, hy] = head }
-                        pl(D, x, Y + j, p > .72 ? -6 : 0, fx, 1, Y); pl(hat, hx, hy, 0, 1, 1.2, Y) };
-                },
-                roll: c => {
-                    const X = c.x, Y = c.y, F = c.f, S = s(Y), pf = [...Array(4)].map(() => mk(PUFF, 1));
-                    return t => { const p = (t % 6) / 6, u = cl((p - .2) / .5, 0, 1), r = 360 * ez(u) * (u < 1 ? 1 : 0), x = X + F * 70 * S * ez(u);
-                        pl(D, x, Y, r, F, 1, Y, -24); pf.forEach((g, k) => { const q = (t * 1.3 + k / 4) % 1, on = p > .2 && p < .7; pl(g, x + (k - 1.5) * 18 * S, Y - (8 + q * 30) * S, 0, 1, 1, Y); g.style.opacity = on ? 1 - q : 0 }) };
-                },
-                dig: c => {
-                    const X = c.x, Y = c.y, F = c.f, S = s(Y), mound = mk('<ellipse rx="26" ry="9" fill="#e9eef8"/>'), bone = mk(BONE, 1), pf = [...Array(5)].map(() => mk('<circle r="3.5" fill="#f3f6fb"/>', 1));
-                    return t => { const p = (t % 6) / 6, d = ab(sn(t * 9)); pl(D, X, Y, 16 + 7 * d, F, 1, Y);
-                        pl(mound, X - F * 62 * S, Y, 0, 1, .4 + p * 1.1, Y);
-                        pf.forEach((g, k) => { const q = (t * 2.2 + k / 5) % 1; pl(g, X + F * (34 - q * 90) * S, Y - (6 + 130 * q * (1 - q)) * S, 0, 1, 1, Y); g.style.opacity = p < .85 ? 1 - q : 0 });
-                        const up = cl((p - .65) / .3, 0, 1); pl(bone, X + F * 48 * S, Y - 2 * S - up * 16 * S, 0, 1, 1, Y); bone.style.opacity = up > 0 ? 1 : 0 };
-                },
-                tail: c => {
-                    const X = c.x, Y = c.y, F = c.f, S = s(Y), st = mk('<text font-size="22" text-anchor="middle">💫</text>', 1);
-                    return t => { const p = (t % 6) / 6, sp = p < .65; const fx = sp ? Math.cos(t * 8) * F : F;
-                        pl(D, X, Y - (sp ? ab(sn(t * 8)) * 6 * S : 0), sp ? 0 : 8 * sn(t * 5), Math.abs(fx) < .12 ? .12 * F : fx, 1, Y); pl(st, X + F * 30 * S, Y - 95 * S, 0, 1, 1.4, Y); st.style.opacity = p > .7 ? 1 : 0 };
-                },
-                howl: c => {
-                    const X = c.x, Y = c.y, F = c.f, S = s(Y), moon = mk('<circle cx="' + (X + F * 150 * S) + '" cy="58" r="26" fill="#f3f6fb" opacity=".92"/><circle cx="' + (X + F * 150 * S + 8) + '" cy="52" r="20" fill="#e3e9f5"/>'), rg = [0, 1, 2].map(() => mk('<circle r="10" fill="none" stroke="#f3f6fb" stroke-width="2"/>', 1));
-                    return t => { const r = -32 - 5 * sn(t * 1.5); pl(D, X, Y, r, F, 1, Y);
-                        rg.forEach((g, k) => { const q = (t * .5 + k / 3) % 1; pl(g, X + F * 13 * S, Y - 75 * S, 0, 1, .3 + q * 2.2, Y); g.style.opacity = (1 - q) * .8 }) };
-                },
-                sled: trek({ prop: SLED, lift: 12, calm: 1, rot: -4 }),
-                logs: trek({ prop: XTREE, ox: -135, front: 0 }),
-                rabbit: trek({ prop: RABBIT, ox: 150, hopProp: 1, pm: 1.1 }),
-                stick: trek({ prop: STICK, ox: 44, oy: -56, front: 1 }),
-                home: c => trek({ fixed: { f: 1, x0: 600, x1: 872, y0: 286, y1: 228 } })(c)
-            };
-            const ORDER = ["fetch", "squirrel", "sled", "firefly", "logs", "snowman", "roll", "rabbit", "dig", "tail", "howl", "stick", "home"];
-            const SP = [[330, 284], [700, 244], [480, 248], [900, 282], [300, 250], [620, 214], [560, 286], [1000, 246], [420, 222], [760, 284], [940, 246]];
-
-            let cur = -1, raf = 0;
-            const dayIdx = () => { const p = new URLSearchParams(location.search).get("dog"); if (p !== null) return cl((+p || 1) - 1, 0, 36); return cl(Math.round((day0(now()) - day0(dateOf(0))) / 864e5), 0, 36) };
-            window.dogDay = function () {
-                const i = dayIdx(); if (i === cur) return; cur = i; cancelAnimationFrame(raf);
-                PR.innerHTML = PF.innerHTML = ""; PR.style.opacity = PF.style.opacity = D.style.opacity = 1;
-                const sp = SP[(i * 7 + 2) % SP.length], f = sp[0] < 420 ? 1 : sp[0] > 780 ? -1 : (i % 2 ? 1 : -1);
-                const name = i === 24 ? "home" : i === 36 ? "howl" : ORDER[i % ORDER.length];
-                const tick = ACTS[name]({ x: sp[0], y: sp[1], f: f, i: i });
-                const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
-                if (still) { tick(2.4); return }
-                const t0 = performance.now(); const loop = () => { tick((performance.now() - t0) / 1000); raf = requestAnimationFrame(loop) }; loop();
-            };
-            dogDay();
-        })();
 
         /* ===== SNOW ===== */
         (function () {

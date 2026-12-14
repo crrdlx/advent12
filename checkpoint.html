@@ -583,6 +583,29 @@ DEPLOYING
             font-size: 1.05rem
         }
 
+        .devotion {
+            margin: 16px 0 0;
+        }
+
+        .devotion-btn {
+            display: inline-block;
+            padding: 9px 15px;
+            border-radius: 10px;
+            background: var(--pine);
+            color: var(--snow);
+            text-decoration: none;
+            font: 600 .95rem "Source Serif 4", Georgia, serif;
+        }
+
+        .devotion-btn:hover {
+            filter: brightness(1.1);
+        }
+
+        .devotion-btn:focus-visible {
+            outline: 3px solid var(--gold);
+            outline-offset: 2px;
+        }
+
         .close {
             float: right;
             border: 0;
@@ -847,7 +870,10 @@ DEPLOYING
                 Advent
                 (December 1–24), then Christmas Day opens the twelve days of Christmas, which run through January 5, and
                 the last door opens on Epiphany, January 6.</p>
-            <p>Each door opens at midnight on its date, by the clock where you are. </p>
+            <p>Each door opens at midnight on its date, by the clock where you are.</p>
+            <p>Once a door opens, it also includes a button for the <a href="https://wels.app/devotion/dd/0000"
+                    target="_blank" rel="noopener">WELS daily devotion</a> (opens in a new tab). Every day uses that
+                same link, so it always opens today's devotion.</p>
 
             <h4>Christmas: God keeps his promise</h4>
             <p>Christmas celebrates the birth of Jesus, God's own Son becoming a person like you and me. The Bible does
@@ -1144,7 +1170,8 @@ DEPLOYING
                 '<h3>' + title + '</h3><p class="when">' + sub + fmt(d) + '</p>' +
                 '<blockquote>' + V[i][1] + '<cite>' + V[i][0] + ' (KJV)</cite></blockquote>' +
                 '<div class="media" id="med" style="--bg:' + th.bg + '"></div>' +
-                '<p class="treat">' + (o.note || line) + '</p>';
+                '<p class="treat">' + (o.note || line) + '</p>' +
+                '<p class="devotion"><a class="devotion-btn" href="https://wels.app/devotion/dd/0000" target="_blank" rel="noopener">WELS daily devotion &rarr;</a></p>';
             mediaInto(document.getElementById("med"), i, th);
             dlg.showModal();
         }
