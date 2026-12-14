@@ -764,10 +764,10 @@ DEPLOYING
         /* hand-drawn pop-up art and shooting stars */
         .art { margin: 0 0 16px; border-radius: 12px; overflow: hidden; line-height: 0; }
         .art svg { display: block; width: 100%; height: auto; }
-        .sstar { position: fixed; z-index: 6; left: var(--x); top: var(--y); width: 120px; height: 28px; cursor: pointer; transform: rotate(25deg); animation: shoot 1.9s cubic-bezier(.3,.1,.6,1) forwards; }
+        .sstar { position: fixed; z-index: 6; left: var(--x); top: var(--y); width: 120px; height: 28px; cursor: pointer; transform: rotate(var(--r)); animation: shoot var(--t, 1.9s) cubic-bezier(.3,.1,.6,1) forwards; }
         .sstar:before { content: ""; position: absolute; right: 4px; top: 12px; width: 100%; height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, #fff); filter: drop-shadow(0 0 6px #f6c453); }
         .sstar:after { content: ""; position: absolute; right: 0; top: 9px; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px 4px #f6c453; }
-        @keyframes shoot { 0% { opacity: 0; transform: translate(0,0) rotate(25deg); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate(440px,205px) rotate(25deg); } }
+        @keyframes shoot { 0% { opacity: 0; transform: translate(0,0) rotate(var(--r)); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx),var(--dy)) rotate(var(--r)); } }
 
         .nav { align-items: stretch; }
         .nav a.dev { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--holly); background: var(--holly); color: #fff; border-radius: 10px; padding: 8px 12px; font: 600 .95rem "Source Serif 4", Georgia, serif; line-height: 1.15; text-decoration: none; }
@@ -1316,7 +1316,13 @@ DEPLOYING
         function shoot() {
             const s = document.createElement("div");
             s.className = "sstar"; s.setAttribute("role", "button"); s.setAttribute("aria-label", "Shooting star: make a wish");
-            s.style.setProperty("--x", (5 + Math.random() * 40) + "vw"); s.style.setProperty("--y", (4 + Math.random() * 22) + "vh");
+            // random heading (mostly downward, sometimes level or slightly up), random length and speed
+            const ang = (-25 + Math.random() * 230) * Math.PI / 180, dist = 340 + Math.random() * 220;
+            const cx = innerWidth * (.15 + Math.random() * .7), cy = innerHeight * (.06 + Math.random() * .34);
+            const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist;
+            s.style.setProperty("--x", Math.round(cx - dx / 2 - 60) + "px"); s.style.setProperty("--y", Math.max(0, Math.round(cy - dy / 2 - 14)) + "px");
+            s.style.setProperty("--dx", Math.round(dx) + "px"); s.style.setProperty("--dy", Math.round(dy) + "px");
+            s.style.setProperty("--r", (ang * 180 / Math.PI).toFixed(1) + "deg"); s.style.setProperty("--t", (1.4 + Math.random() * 1.1).toFixed(2) + "s");
             s.onclick = () => {
                 const r = s.getBoundingClientRect();
                 burst(r.left + r.width / 2, r.top + r.height / 2);
@@ -1327,7 +1333,7 @@ DEPLOYING
             document.body.append(s);
         }
         if (!matchMedia("(prefers-reduced-motion:reduce)").matches)
-            (function nextStar() { setTimeout(() => { if (!document.hidden) shoot(); nextStar(); }, 14000 + Math.random() * 20000); })();
+            (function nextStar() { setTimeout(() => { if (!document.hidden) shoot(); nextStar(); }, 45000 + Math.random() * 75000); })();
         document.getElementById("tStar").onclick = shoot;
 
         /* ===== TEST PANEL: add ?test=1 to the URL to show it ===== */
