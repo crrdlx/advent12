@@ -1,1652 +1,322 @@
-<!doctype html>
+<!DOCTYPE html>
 <!--
-=====================================================================
-  ADVENT AND 12 DAYS OF CHRISTMAS: OWNER'S GUIDE
-  One static file. No build step. Host it on Vercel or Netlify from GitHub.
-=====================================================================
-
-THE 37 BUILDINGS (numbers used for media files and OVERRIDE below)
-  1 to 24   Advent Lane, Dec 1 to Dec 24
-  25        Christmas Day, Dec 25 (the white church, also Day 1 of 12)
-  26 to 36  Days 2 to 12 of Christmas, Dec 26 to Jan 5
-  37        Epiphany, Jan 6 (the church with the star)
-
-HOW DOORS OPEN
-  A door opens at midnight on its date in the visitor's own time zone
-  (the browser clock). Before that, tapping it just shakes and says when
-  it opens. Opened doors are remembered on that device only.
-  The season year is automatic: Mar to Dec uses the current year, and
-  Jan to Feb counts as the season that started the previous December.
-  Next year only the title text needs editing.
-
-TEST MODE (so you can preview without waiting for December)
-  Add ?test=1 to the web address, for example
-      https://advent12.vercel.app/?test=1
-  A yellow dashed panel appears in the bottom-left corner with:
-    - "Unlock all doors": ignores the date locks
-    - "Pretend today is": pick any date to see that day's state
-    - "Reset opened doors": clears opened checkmarks and saved picks
-  Shortcuts that work without the panel:
-      ?all=1               unlocks every door
-      ?date=2026-12-25     pretends today is that date
-  Without these in the address, your wife sees none of this.
-
-ADDING YOUR OWN PICTURES, GIFS AND VIDEOS
-  Option A, the easy way: make a folder named media next to this file
-  and drop in files named by building number:
-      media/1.jpg  media/2.gif  media/25.mp4  ...  media/37.webp
-  Accepted: jpg, jpeg, png, webp, gif (shown as images) and mp4 (video).
-  File names must be lowercase and the extension must match exactly:
-  your computer may hide extensions, so 25.gif could really be 25.gif.gif.
-  Vercel and Netlify are case-sensitive, so 25.GIF works locally but not online.
-  In test mode (?test=1) the pop-up shows which source it actually used.
-  Use one file per number. If both a picture and an mp4 exist, the picture wins.
-  Tip: keep files modest in size (under about 1.5 MB for GIFs) so doors
-  open fast on a phone.
-
-  Option B, a YouTube video: find OVERRIDE in the script below and add
-  the video's ID (the part after v= in the YouTube link):
-      5: { yt: "VIDEO_ID_HERE" },
-
-  Option C, an image or GIF hosted somewhere else, or your own note
-  for a day:
-      12: { img: "https://example.com/pic.gif", note: "Remember this lake?" },
-  "note" replaces the short themed line under the picture. You can use
-  note without img or yt.
-
-  What shows when you provide nothing (in this order):
-    1. a file in media/ for that number
-    2. an automatic dog picture (free Dog CEO service). The black lab
-       days get a random Labrador and the bird dog days a bird-dog breed.
-       The activity days (kayak, hike, bike, pickleball) also get a dog,
-       alternating lab and bird dog from door to door, while the text
-       stays about the activity. The pick is saved so the same one
-       returns. Labs come in all colors, so it is not always black. Use
-       Option A for guaranteed black labs, or for real photos of her
-       doing the activity.
-    3. if you set GIPHY_KEY in the script (free key from
-       developers.giphy.com), every themed day auto-fetches a GIF instead. The giphy key is MlrFcry2u6xcGB0EATuYWEdcJv4Nd8uw but it adds some dumb/silly things.
-       Giphy asks that you credit "Powered by GIPHY".
-    4. a colored card with a big dog emoji (the fallback)
-
-  The theme rotation by building number: 1 lab, 2 bird dog, 3 kayak,
-  4 hike, 5 bike, 6 pickleball, then it repeats.
-
-OTHER THINGS YOU CAN EDIT (all in the script)
-  V       the Bible passages, one per building in the order above (KJV).
-          Please double-check the wording against your own Bible.
-  TH      the six favorite themes: emoji, colors, and the short lines
-          (including the "Coupon:" lines, so change any you don't want
-          to honor).
-  GIFTS   the twelve-days gift names shown on Days 1 to 12.
-  PAL     the house colors.
-  Title and footer: the h1 and footer tags in the page body.
-  Winter scene: the SVG inside the div with class "scene" near the bottom of
-          the page. Trees are the <use href="#pine"> lines (x, y, size).
-  Interactive extras: sparkles when a door opens, Earlier/Later buttons (and
-          the left/right arrow keys) inside a pop-up, "Go to today's door" in the
-          menu, an opened-doors counter, and a lab you can tap (he wags and sends
-          hearts, and gives a rare idle wag). All motion stops for visitors with
-          reduced motion turned on.
-  Pup of the day: every door has its own place and trick for the pup (see ORDER
-          and ACTS in the "DOG OF THE DAY" part of the script). Opening a door shows
-          what he did that day right in the pop-up, and the bottom scene then keeps
-          showing that day until she taps "back to today". Add ?dog=N (1 to 37) to
-          the address to preview any day's trick.
-  Menu and About: the hamburger menu (top-left) opens the About popup. Its
-          text lives in the dialog with id="about" and the devotions link is
-          in the menu panel and at the end of that popup.
-
-DEPLOYING
-  GitHub repo with index.html at the top level (plus media/ if used).
-  Vercel: Add New, Project, import the repo, name it advent12.
-  Netlify: Add new site, Import from Git, choose the repo (no build
-  command, publish directory is the repo root).
-  Every commit to the main branch redeploys automatically.
-  Phones may cache the old page; a hard refresh shows updates.
-=====================================================================
+  WHAT'S THE PUP UP TO? - owner's guide
+  One static file. No build step. Push to main and Vercel redeploys.
+  Edit at the top of the script block:
+    DEVOTION  link for the WELS daily devotion
+    BIO       places. d = scenery emoji, a = what the pup does THERE ("name" or "name:emoji")
+    NIGHTA    night-time activities
+    FR, THINGS, BEATS  the weekly story: friends, lost items, and the 7 daily beats ({F} friend, {T} item, {P} place)
+    CAT       cat episodes: [item, comeback emoji, what the cat did, how the pup got even]
+  Activities: fetch, chase, squirrel, roll, ride, dig, swim, pose, sleep, stars, firefly, howl, bounce, stick, sled, tail.
+  Day-of-year picks the place; day + time slot (morning, afternoon, evening, night) pick the activity.
+  Each week is one chapter: one place, one friend, one lost item. Days 3 and 6 of the week are cat days; the comeback shows from 5 pm.
+  The page opens on a calendar; a day unlocks at 5 am on its date.
+  Test mode: ?test=1 opens every day from Dec 1, 2026 (tick "Lock future days" to see the real view) and shows a date and time picker. Also ?date=2027-03-05&slot=2.
+  Every entry needs matching quotes and a comma after it.
 -->
 <html lang="en">
-
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Advent and 12 Days of Christmas 2026-27</title>
-    <meta name="theme-color" content="#12183a">
-    <meta name="color-scheme" content="dark">
-    <meta name="darkreader-lock">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap"
-        rel="stylesheet">
-    <style>
-        :root {
-            color-scheme: dark;
-            --night: #12183a;
-            --dusk: #26356b;
-            --gold: #f6c453;
-            --snow: #f3f6fb;
-            --holly: #b8322f;
-            --pine: #2f5d50;
-            --ink: #1c2147
-        }
-
-        * {
-            box-sizing: border-box
-        }
-
-        html {
-            scroll-behavior: smooth
-        }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            color: var(--snow);
-            font-family: "Source Serif 4", Georgia, serif;
-            background: radial-gradient(ellipse at 80% 0, #3a4a8a 0, transparent 45%), linear-gradient(#12183a, #1d2858 60%, #2a3a72);
-            background-attachment: fixed
-        }
-
-        #snow {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0
-        }
-
-        main {
-            position: relative;
-            z-index: 1;
-            max-width: 1000px;
-            margin: 0 auto;
-            padding: 28px 16px 60px
-        }
-
-        h1 {
-            font: 700 clamp(2rem, 6vw, 3.4rem)/1.05 Fraunces, Georgia, serif;
-            margin: .2em 0 .1em;
-            text-align: center
-        }
-
-        .sub {
-            text-align: center;
-            opacity: .8;
-            margin: 0 0 22px;
-            font-style: italic
-        }
-
-        .counts {
-            display: flex;
-            gap: 12px;
-            justify-content: center;
-            flex-wrap: wrap;
-            margin-bottom: 34px
-        }
-
-        .cd {
-            background: rgba(255, 255, 255, .08);
-            border: 1px solid rgba(246, 196, 83, .35);
-            border-radius: 14px;
-            padding: 10px 18px;
-            text-align: center;
-            min-width: 170px
-        }
-
-        .cd b {
-            display: block;
-            font: 700 2rem Fraunces, Georgia, serif;
-            color: var(--gold)
-        }
-
-        h2 {
-            font: 500 1.5rem Fraunces, Georgia, serif;
-            text-align: center;
-            margin: 40px 0 4px
-        }
-
-        .note {
-            text-align: center;
-            opacity: .7;
-            font-size: .95rem;
-            margin: 0 0 18px
-        }
-
-        .row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px 14px;
-            justify-content: center;
-            padding: 10px 8px 14px;
-            border-bottom: 10px solid #e9eef8;
-            border-radius: 0 0 18px 18px;
-            background: linear-gradient(transparent 70%, rgba(255, 255, 255, .08))
-        }
-
-        /* buildings */
-        .b {
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            width: 78px;
-            border: 0;
-            background: none;
-            padding: 0;
-            cursor: pointer;
-            font: inherit;
-            color: inherit;
-            transition: transform .15s
-        }
-
-        .h {
-            position: relative;
-            width: 78px;
-            height: 100px
-        }
-
-        .dt {
-            margin-top: 6px;
-            font-size: .82rem;
-            white-space: nowrap
-        }
-
-        .b:hover:not(.lock) {
-            transform: translateY(-4px)
-        }
-
-        .b:focus-visible {
-            outline: 3px solid var(--gold);
-            outline-offset: 3px;
-            border-radius: 6px
-        }
-
-        .b i {
-            position: absolute;
-            display: block
-        }
-
-        .wall {
-            left: 6px;
-            right: 6px;
-            bottom: 0;
-            height: 58px;
-            background: var(--c);
-            border-radius: 3px 3px 0 0
-        }
-
-        .roof {
-            left: 0;
-            right: 0;
-            bottom: 58px;
-            height: 38px;
-            background: var(--r);
-            clip-path: polygon(50% 0, 100% 100%, 0 100%)
-        }
-
-        .t1 .roof {
-            clip-path: none;
-            height: 14px;
-            border-radius: 3px;
-            background: repeating-linear-gradient(90deg, #b8322f 0 10px, #f5ecd7 10px 20px)
-        }
-
-        .t2 .roof {
-            clip-path: polygon(50% 0, 58% 45%, 100% 100%, 0 100%, 42% 45%);
-            height: 42px
-        }
-
-        .t3 .roof {
-            height: 44px;
-            left: 4px;
-            right: 4px
-        }
-
-        .win {
-            left: 16px;
-            bottom: 14px;
-            width: 14px;
-            height: 14px;
-            background: #2a3358;
-            border-radius: 2px
-        }
-
-        .door {
-            right: 16px;
-            bottom: 0;
-            width: 16px;
-            height: 28px;
-            background: #4a2c1a;
-            border-radius: 8px 8px 0 0
-        }
-
-        .n {
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 34px;
-            text-align: center;
-            font: 700 16px Fraunces, Georgia, serif;
-            color: #fff;
-            text-shadow: 0 1px 2px #0008
-        }
-
-        .lock {
-            cursor: not-allowed
-        }
-
-        .lock .h {
-            filter: saturate(.6) brightness(.82)
-        }
-
-        .lock .door:after {
-            content: "🔒";
-            position: absolute;
-            left: 0;
-            top: 7px;
-            font-size: 11px
-        }
-
-        .open .win {
-            background: var(--gold);
-            box-shadow: 0 0 14px var(--gold)
-        }
-
-        .open:after {
-            content: "✓";
-            position: absolute;
-            right: 2px;
-            top: 2px;
-            font-size: 12px;
-            background: var(--gold);
-            color: var(--ink);
-            border-radius: 50%;
-            width: 18px;
-            height: 18px;
-            line-height: 18px;
-            text-align: center;
-            font-weight: 700
-        }
-
-        .today {
-            animation: pulse 2s ease-in-out infinite
-        }
-
-        .today .win {
-            background: var(--gold);
-            box-shadow: 0 0 14px var(--gold)
-        }
-
-        @keyframes pulse {
-            50% {
-                filter: drop-shadow(0 0 12px var(--gold))
-            }
-        }
-
-        .shake {
-            animation: shake .4s
-        }
-
-        @keyframes shake {
-            25% {
-                transform: translateX(-4px)
-            }
-
-            75% {
-                transform: translateX(4px)
-            }
-        }
-
-        .epi {
-            display: flex;
-            justify-content: center
-        }
-
-        .epi .b {
-            width: 160px
-        }
-
-        .epi .h {
-            width: 130px;
-            height: 160px
-        }
-
-        .epi .dt {
-            font-size: 1rem;
-            margin-top: 8px
-        }
-
-        .xm .wall {
-            background: #f8fafd
-        }
-
-        .xm .roof {
-            background: #8fa0c4
-        }
-
-        .xm .door {
-            background: #b8322f
-        }
-
-        .xm .n {
-            color: var(--ink);
-            text-shadow: none
-        }
-
-        .xm .dt {
-            color: var(--gold);
-            font-weight: 600
-        }
-
-        .xm:not(.lock) .h {
-            filter: drop-shadow(0 0 16px rgba(246, 196, 83, .65))
-        }
-
-        .epi .wall {
-            left: 12px;
-            right: 12px;
-            height: 88px
-        }
-
-        .epi .roof {
-            bottom: 88px;
-            height: 60px
-        }
-
-        .epi .win {
-            left: 30px;
-            bottom: 26px;
-            width: 22px;
-            height: 22px;
-            border-radius: 11px 11px 2px 2px
-        }
-
-        .epi .door {
-            right: 30px;
-            width: 24px;
-            height: 44px
-        }
-
-        .epi .n {
-            bottom: 70px;
-            font-size: 26px
-        }
-
-        .star {
-            left: 50%;
-            top: -6px;
-            transform: translateX(-50%);
-            font-size: 34px;
-            color: var(--gold);
-            text-shadow: 0 0 16px var(--gold);
-            font-style: normal
-        }
-
-        .tip {
-            position: fixed;
-            left: 50%;
-            bottom: 22px;
-            transform: translateX(-50%);
-            background: var(--snow);
-            color: var(--ink);
-            padding: 10px 18px;
-            border-radius: 20px;
-            opacity: 0;
-            transition: opacity .25s;
-            z-index: 20;
-            pointer-events: none
-        }
-
-        .tip.on {
-            opacity: 1
-        }
-
-        /* modal */
-        dialog {
-            border: 0;
-            border-radius: 18px;
-            padding: 0;
-            width: min(560px, 94vw);
-            max-height: 92vh;
-            background: #fbf8f0;
-            color: var(--ink);
-            overflow: auto
-        }
-
-        dialog::backdrop {
-            background: rgba(8, 10, 30, .72)
-        }
-
-        .card {
-            padding: 24px 24px 26px
-        }
-
-        .card h3 {
-            font: 700 1.7rem/1.1 Fraunces, Georgia, serif;
-            margin: 0
-        }
-
-        .when {
-            margin: .2em 0 16px;
-            color: #6b6f8f;
-            font-style: italic
-        }
-
-        blockquote {
-            margin: 0;
-            padding: 14px 16px;
-            border-left: 4px solid var(--holly);
-            background: #f1ead6;
-            font-size: 1.12rem;
-            line-height: 1.5
-        }
-
-        cite {
-            display: block;
-            margin-top: 8px;
-            font: 600 .95rem Fraunces, Georgia, serif;
-            color: var(--holly);
-            font-style: normal
-        }
-
-        .media {
-            margin: 18px 0 8px;
-            border-radius: 12px;
-            overflow: hidden;
-            min-height: 150px;
-            background: var(--bg, #26356b);
-            display: grid;
-            place-items: center
-        }
-
-        .media img,
-        .media video {
-            display: block;
-            width: 100%;
-            height: auto;
-            max-height: 60vh;
-            object-fit: cover
-        }
-
-        .media iframe {
-            width: 100%;
-            aspect-ratio: 16/9;
-            border: 0;
-            display: block
-        }
-
-        .ph {
-            font-size: 4.4rem;
-            padding: 26px;
-            text-align: center;
-            color: #fff
-        }
-
-        .ph small {
-            display: block;
-            font: 600 1rem Fraunces, Georgia, serif;
-            opacity: .9
-        }
-
-        .treat {
-            margin: 12px 0 0;
-            font-size: 1.05rem
-        }
-
-        .close {
-            float: right;
-            border: 0;
-            background: none;
-            font-size: 1.8rem;
-            line-height: 1;
-            cursor: pointer;
-            color: #6b6f8f
-        }
-
-        .testbar {
-            position: fixed;
-            left: 8px;
-            bottom: 8px;
-            z-index: 30;
-            background: #fffbe6;
-            color: #222;
-            border: 2px dashed #c80;
-            border-radius: 10px;
-            padding: 8px 12px;
-            font: 14px system-ui;
-            display: none
-        }
-
-        .testbar.on {
-            display: block
-        }
-
-        .testbar label {
-            display: block;
-            margin: 4px 0
-        }
-
-        .testbar button,
-        .testbar input {
-            font: inherit
-        }
-
-        footer {
-            text-align: center;
-            opacity: .6;
-            font-size: .9rem;
-            margin-top: 44px
-        }
-
-        @media (prefers-reduced-motion:reduce) {
-            .today {
-                animation: none
-            }
-
-            .shake {
-                animation: none
-            }
-
-            html {
-                scroll-behavior: auto
-            }
-        }
-
-        /* menu + About */
-        main {
-            padding-top: 64px;
-        }
-
-        .menu {
-            position: fixed;
-            top: 12px;
-            left: 12px;
-            z-index: 25;
-        }
-
-        .burger {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            border: 1px solid rgba(246, 196, 83, .5);
-            background: rgba(18, 24, 58, .78);
-            cursor: pointer;
-            display: grid;
-            place-content: center;
-            gap: 5px;
-        }
-
-        .burger span {
-            display: block;
-            width: 20px;
-            height: 2px;
-            background: var(--snow);
-            border-radius: 2px;
-        }
-
-        .burger:focus-visible,
-        .menu a:focus-visible,
-        .menu button:focus-visible {
-            outline: 3px solid var(--gold);
-            outline-offset: 2px;
-        }
-
-        .menu-panel {
-            margin-top: 8px;
-            min-width: 230px;
-            background: #fbf8f0;
-            color: var(--ink);
-            border-radius: 12px;
-            padding: 6px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
-        }
-
-        .menu-panel[hidden] {
-            display: none;
-        }
-
-        .menu-panel button,
-        .menu-panel a {
-            display: block;
-            width: 100%;
-            text-align: left;
-            padding: 11px 14px;
-            border: 0;
-            background: none;
-            border-radius: 8px;
-            font: 600 1rem "Source Serif 4", Georgia, serif;
-            color: var(--ink);
-            text-decoration: none;
-            cursor: pointer;
-        }
-
-        .menu-panel button:hover,
-        .menu-panel a:hover {
-            background: #f1ead6;
-        }
-
-        .about h4 {
-            font: 700 1.15rem Fraunces, Georgia, serif;
-            margin: 1.4em 0 .3em;
-            color: var(--holly);
-        }
-
-        .about p {
-            line-height: 1.6;
-            margin: .5em 0;
-        }
-
-        .about blockquote {
-            margin: .8em 0;
-            font-size: 1.02rem;
-        }
-
-        .about a {
-            color: var(--holly);
-            font-weight: 600;
-        }
-
-        /* winter scene at the bottom */
-        .scene {
-            position: relative;
-            z-index: 1;
-            height: clamp(190px, 26vw, 340px);
-            line-height: 0;
-            margin-top: -8px;
-        }
-
-        .scene svg {
-            display: block;
-            width: 100%;
-            height: 100%;
-        }
-
-        /* interactive extras */
-        #fx {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 40;
-        }
-
-        .b:active:not(.lock) {
-            transform: scale(.94);
-        }
-
-        .b.pop {
-            animation: popk .4s;
-        }
-
-        @keyframes popk {
-            50% {
-                transform: scale(1.18) rotate(-4deg);
-            }
-        }
-
-        .b.ping {
-            animation: bounce .6s 3;
-        }
-
-        @keyframes bounce {
-            50% {
-                transform: translateY(-14px);
-            }
-        }
-
-        .nav {
-            display: flex;
-            justify-content: space-between;
-            gap: 10px;
-            margin-top: 18px;
-        }
-
-        .nav button {
-            border: 1px solid #cfc6aa;
-            background: #fff;
-            border-radius: 10px;
-            padding: 8px 14px;
-            font: 600 .95rem "Source Serif 4", Georgia, serif;
-            color: var(--ink);
-            cursor: pointer;
-        }
-
-        .nav button:disabled {
-            opacity: .35;
-            cursor: default;
-        }
-
-        .tail {
-            transform-box: fill-box;
-            transform-origin: 100% 40%;
-            transform: rotate(8deg);
-        }
-
-        .lab.wag .tail {
-            animation: wag .4s ease-in-out 4;
-        }
-
-        .lab.happy .tail {
-            animation: wag .22s ease-in-out 12;
-        }
-
-        @keyframes wag {
-
-            0%,
-            100% {
-                transform: rotate(10deg);
-            }
-
-            50% {
-                transform: rotate(-26deg);
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-
-            .b.pop,
-            .b.ping,
-            .lab .tail {
-                animation: none !important;
-            }
-        }
-
-        /* hand-drawn pop-up art and shooting stars */
-        .art {
-            margin: 0 0 16px;
-            border-radius: 12px;
-            overflow: hidden;
-            line-height: 0;
-        }
-
-        .art svg {
-            display: block;
-            width: 100%;
-            height: auto;
-        }
-
-        .sstar {
-            position: fixed;
-            z-index: 6;
-            left: var(--x);
-            top: var(--y);
-            width: 120px;
-            height: 28px;
-            cursor: pointer;
-            transform: rotate(var(--r));
-            animation: shoot var(--t, 1.9s) cubic-bezier(.3, .1, .6, 1) forwards;
-        }
-
-        .sstar:before {
-            content: "";
-            position: absolute;
-            right: 4px;
-            top: 12px;
-            width: 100%;
-            height: 3px;
-            border-radius: 3px;
-            background: linear-gradient(90deg, transparent, #fff);
-            filter: drop-shadow(0 0 6px #f6c453);
-        }
-
-        .sstar:after {
-            content: "";
-            position: absolute;
-            right: 0;
-            top: 9px;
-            width: 9px;
-            height: 9px;
-            border-radius: 50%;
-            background: #fff;
-            box-shadow: 0 0 12px 4px #f6c453;
-        }
-
-        @keyframes shoot {
-            0% {
-                opacity: 0;
-                transform: translate(0, 0) rotate(var(--r));
-            }
-
-            12% {
-                opacity: 1;
-            }
-
-            100% {
-                opacity: 0;
-                transform: translate(var(--dx), var(--dy)) rotate(var(--r));
-            }
-        }
-
-        .nav {
-            align-items: stretch;
-        }
-
-        .nav a.dev {
-            flex: 1 1 auto;
-            min-width: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            border: 1px solid var(--holly);
-            background: var(--holly);
-            color: #fff;
-            border-radius: 10px;
-            padding: 8px 12px;
-            font: 600 .95rem "Source Serif 4", Georgia, serif;
-            line-height: 1.15;
-            text-decoration: none;
-        }
-
-        .nav a.dev:hover {
-            filter: brightness(1.1);
-        }
-
-        .nav a.dev:focus-visible,
-        .nav button:focus-visible {
-            outline: 3px solid var(--gold);
-            outline-offset: 2px;
-        }
-
-        @media (max-width: 460px) {
-            .nav {
-                gap: 6px;
-            }
-
-            .nav button {
-                padding: 8px 9px;
-                font-size: .88rem;
-            }
-
-            .nav a.dev {
-                padding: 8px 6px;
-                font-size: .88rem;
-            }
-
-            .card {
-                padding: 20px 16px 22px;
-            }
-        }
-
-        /* pup of the day */
-        .backchip {
-            position: absolute;
-            left: 50%;
-            top: 8px;
-            transform: translateX(-50%);
-            z-index: 3;
-            white-space: nowrap;
-            line-height: 1.2;
-            border: 1px solid rgba(246, 196, 83, .6);
-            background: rgba(18, 24, 58, .85);
-            color: var(--snow);
-            border-radius: 999px;
-            padding: 9px 14px;
-            font: 600 .85rem "Source Serif 4", Georgia, serif;
-            cursor: pointer;
-        }
-
-        .backchip[hidden] {
-            display: none;
-        }
-
-        .backchip:focus-visible {
-            outline: 3px solid var(--gold);
-            outline-offset: 2px;
-        }
-
-        .scene.in-pop {
-            height: clamp(130px, 34vw, 180px);
-            margin: 0 0 14px;
-            border-radius: 12px;
-            overflow: hidden;
-            background: linear-gradient(#12183a, #2a3a72);
-        }
-
-        .scene.in-pop .backchip {
-            display: none;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>What’s the pup up to?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Caveat:wght@700&family=Fredoka:wght@700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#12183a;--dusk:#26356b;--gold:#f6c453;--snow:#f3f6fb;--holly:#b8322f;--ink:#1c2147}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(var(--night),var(--dusk));color:var(--snow);font:18px/1.6 "Source Serif 4",Georgia,serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:12px;max-width:860px;margin:0 auto;padding:16px}
+h1{font:800 clamp(1.5rem,5vw,2.3rem)/1.1 Fraunces,Georgia,serif;margin:0;flex:1}
+#menuBtn{background:none;border:0;color:var(--snow);font-size:1.7rem;cursor:pointer;padding:4px 8px}
+#menuPanel{position:absolute;right:16px;top:64px;background:var(--ink);border:1px solid #3a4680;border-radius:12px;padding:6px;z-index:5}
+#menuPanel a,#menuPanel button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--snow);font:inherit;padding:8px 14px;text-decoration:none;cursor:pointer;border-radius:8px}
+#menuPanel a:hover,#menuPanel button:hover{background:#2c3a75}
+main{max-width:860px;margin:0 auto;padding:0 16px 40px}
+.when{color:var(--gold);margin:0 0 10px;font-weight:600}
+.scene{position:relative;aspect-ratio:740/300;border-radius:22px;overflow:hidden;box-shadow:0 12px 40px #0008}
+.scene svg{display:block;width:100%;height:100%}
+.cap{font:600 clamp(1.1rem,3.6vw,1.45rem)/1.3 Fraunces,Georgia,serif;margin:16px 0 0}.story{margin-top:12px}.story h3{font:800 1.15rem Fraunces,Georgia,serif;margin:0 0 4px;color:var(--gold)}.story p{margin:0}.story .fr{margin-top:6px;opacity:.85}.catbox{margin-top:18px;background:#fbf8f0;color:var(--ink);border-left:6px solid var(--holly);border-radius:10px;padding:14px 18px}
+.catbox p{margin:0}.catbox p+p{margin-top:8px}
+.nav{display:flex;gap:10px;justify-content:center;margin:24px 0}
+.nav button,.dev{background:var(--ink);color:var(--snow);border:1px solid #3a4680;border-radius:999px;padding:9px 18px;font:inherit;cursor:pointer}
+.nav button:disabled{opacity:.35;cursor:default}
+.dev{display:block;width:max-content;margin:8px auto 0;background:var(--gold);color:var(--ink);font-weight:600;text-decoration:none;border:0}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+dialog{max-width:520px;border:0;border-radius:16px;background:#fbf8f0;color:var(--ink);padding:24px}
+dialog::backdrop{background:#000a}
+dialog h3{font:800 1.4rem Fraunces,Georgia,serif;margin:0 0 8px}
+#tb{max-width:600px;margin:0 auto 12px!important;background:#f6e27a;color:#222;padding:10px;border-radius:10px;margin-top:20px;font-size:.9rem}
+[hidden]{display:none!important}
+#cal{max-width:1100px;margin:0 auto;padding:0 12px 32px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.month{background:var(--ink);border:1px solid #3a4680;border-radius:16px;padding:10px;scroll-margin-top:8px}
+.month h2{font:800 1.25rem Fraunces,Georgia,serif;margin:0 0 6px;color:var(--gold);text-align:center}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.grid b{font-size:.75rem;font-weight:600;opacity:.6}
+.day{aspect-ratio:1;border:0;border-radius:8px;background:#35488c;color:var(--snow);font:600 .95rem/1 "Source Serif 4",Georgia,serif;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.day.lock{background:#242b55;color:#8d97c4}
+.day.seen{background:var(--snow);color:var(--ink)}
+.day.seen::after{content:"🐾";font-size:.65rem}
+.day.today{background:var(--gold);color:var(--ink);box-shadow:0 0 0 2px var(--snow)}
+.day.today:not(.seen){animation:glow 1.8s ease-in-out infinite}
+.day.shake{animation:shake .4s}
+.day.opening{animation:door .55s ease-in forwards}
+@keyframes glow{50%{box-shadow:0 0 12px 4px var(--gold)}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes door{60%{transform:scale(1.5) rotateY(90deg)}100%{transform:scale(1.8) rotateY(180deg);opacity:0}}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--snow);color:var(--ink);padding:8px 16px;border-radius:999px;width:max-content;max-width:92vw;z-index:9}
+body[data-s]{background:linear-gradient(var(--top),var(--bottom))}
+body{--ink:#23283a;color:var(--ink);background-color:var(--bottom);background-attachment:scroll}
+:root{color-scheme:light}
+body[data-s=winter]{--top:#e6f1fa;--bottom:#b5cfe8;--ac:#245d91;--soft:#d3e4f4}
+body[data-s=spring]{--top:#f1f9e3;--bottom:#bfe2c2;--ac:#35702f;--soft:#dbefca}
+body[data-s=summer]{--top:#c9eef4;--bottom:#ffe6a3;--ac:#00646f;--soft:#cdeff0}
+body[data-s=autumn]{--top:#fbecd2;--bottom:#e8b98c;--ac:#8f4217;--soft:#f7ddba}
+#menuBtn{color:var(--ink)}
+#menuPanel,.nav button{background:#fff;color:var(--ink);border-color:var(--ac)}
+#menuPanel a,#menuPanel button{color:var(--ink)}#menuPanel a:hover,#menuPanel button:hover{background:var(--soft)}
+.when,.story h3{color:var(--ac)}
+.dev{background:var(--ac);color:#fff}
+button:focus-visible,a:focus-visible{outline-color:var(--ac)}
+.month{background:#fffc;border:2px solid var(--ac);padding:0 10px 10px;overflow:hidden}
+.month h2{background:var(--ac);color:#fff;margin:0 -10px 8px;padding:4px}
+.day{border-radius:50%;background:var(--soft);color:var(--ink)}
+.day.lock{background:transparent;color:#596074;border:1px dashed var(--ac)}
+.day.off{background:none;color:#9aa0b0;cursor:default}
+.day.seen{background:#fff;color:var(--ink);border:2px solid var(--ac)}
+.day.today{background:var(--ac);color:#fff;box-shadow:0 0 0 2px #fff}
+@keyframes glow{50%{box-shadow:0 0 12px 4px var(--ac)}}
+#toast{background:var(--ink);color:#fff}
+#air{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+#air i{position:absolute;font-style:normal;line-height:1;animation:fall linear infinite}
+#air.winter i{color:#fff;text-shadow:0 0 3px #4a82b5}
+#air.winter i,#air.autumn i{top:-40px!important}
+#air.autumn i{opacity:.7}
+#air.spring i{animation-name:bloom;animation-timing-function:ease-in-out;opacity:0}
+#air.summer i{width:7px;height:7px;border-radius:50%;background:#fff27a;box-shadow:0 0 10px 5px #f5a900aa;animation-name:fly;animation-timing-function:ease-in-out;opacity:0}
+@keyframes fall{25%{translate:30px 27vh;rotate:90deg}50%{translate:-10px 54vh;rotate:170deg}75%{translate:30px 81vh;rotate:260deg}to{translate:0 110vh;rotate:360deg}}
+@keyframes bloom{0%,100%{scale:0;opacity:0}35%,70%{scale:1;opacity:.75;rotate:25deg}}
+@keyframes fly{0%,100%{opacity:0;translate:0 0}30%{opacity:1}50%{opacity:.2;translate:var(--x) var(--y)}70%{opacity:.9}}
+@media(prefers-reduced-motion:reduce){#air{display:none}}
+@media(prefers-reduced-motion:reduce){.day{animation:none!important}}
+h1{font-family:Fredoka,"Trebuchet MS",sans-serif;text-align:center;padding-left:44px;line-height:1}
+.kick{display:block;font:700 clamp(1.5rem,6vw,2rem)/1 Caveat,cursive;transform:rotate(-3deg);margin-bottom:-2px}
+.big{display:block;font-size:clamp(2.3rem,11vw,3.6rem);letter-spacing:-.01em;text-shadow:0 3px 0 #fff}
+.big em{font-style:normal;color:var(--ac)}
+.collar{display:block;position:relative;width:min(230px,70%);height:8px;margin:8px auto 18px;border-radius:9px;background:#c62f2f}
+.collar span{position:absolute;left:50%;top:5px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#f5c453;border:2px solid #a87512;box-sizing:border-box;font-size:.8rem;line-height:22px;text-shadow:none;transform-origin:50% -4px;animation:swing 9s ease-in-out infinite}
+@keyframes swing{0%,80%,100%{rotate:0deg}84%{rotate:16deg}88%{rotate:-12deg}92%{rotate:7deg}96%{rotate:-3deg}}
+@media(prefers-reduced-motion:reduce){.collar span{animation:none}}
+#scene{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+.hint{font-size:.85rem;text-align:center;opacity:.7;margin:6px 0}
+#hello{text-align:center;padding:0 12px 10px}#count{margin:6px 0 0;font-weight:600}
+.day{position:relative}
+.day.noted::before{content:"";position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:#c62f2f}
+.note{display:block;font-weight:600;margin:12px 0}
+.note textarea{display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:10px;border-radius:12px;border:2px solid var(--ac);background:#fff;color:#23283a;font:400 16px/1.4 "Source Serif 4",Georgia,serif;resize:vertical}
+.note small{display:block;min-height:1.2em;font-weight:400;opacity:.7}
+#padDlg,#later{box-sizing:border-box;width:min(92vw,360px);border:0;border-radius:18px;background:#fff;color:#23283a;text-align:center}
+#padDlg::backdrop,#later::backdrop{background:#0008}
+#home{color:inherit;text-decoration:none;display:block}
+.mod{padding-bottom:14px}.mod h2{margin-bottom:12px}
+.add{display:flex;gap:6px}.add input{flex:1;min-width:0;padding:9px;border-radius:12px;border:2px solid var(--ac);font:400 16px "Source Serif 4",Georgia,serif;color:#23283a;background:#fff}
+.mod ul{list-style:none;margin:10px 0 0;padding:0}.mod li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed #0002}
+.mod li span{flex:1;overflow-wrap:anywhere}.mod li .done{text-decoration:line-through;opacity:.55}
+.mod li input{width:20px;height:20px;accent-color:var(--ac)}.mod li button{border:0;background:none;font-size:1.3rem;color:#8a2a2a;cursor:pointer}
+.mod li.empty{display:block;opacity:.7;border:0;text-align:center}
+.wise{font:italic 600 1.25rem/1.4 Fraunces,Georgia,serif;text-align:center;min-height:5.6em;display:flex;align-items:center;justify-content:center;margin:0 0 10px}
+.wise{min-height:0!important;margin:0 0 6px}.mod hr{border:0;border-top:2px dotted var(--ac);margin:10px 18px}
+.verse{font:400 1.05rem/1.5 "Source Serif 4",Georgia,serif;text-align:center;margin:0 6px 4px}.ref{font-weight:700;color:var(--ac);text-align:center;margin:0}
+.mod>.dev{display:block;margin:0 auto}
+#about{max-height:85vh;overflow:auto}#about h4{margin:14px 0 2px;color:var(--ac)}#about p{margin:4px 0}
+.mod>#newNote{display:block;margin:0 auto 6px}
+.mod li{padding:0}.mod li .open{flex:1;text-align:left;display:flex;flex-direction:column;padding:10px 4px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;min-width:0}
+.mod li .open b{font-size:1.05rem}.mod li .open small{opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mod li .x{padding:8px 10px}.mod li .x.arm{font:600 .85rem sans-serif;background:#8a2a2a;color:#fff;border-radius:8px}
+.padbar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
+.padbar button{background:var(--soft);color:#23283a;border:1px solid var(--ac);border-radius:999px;padding:6px 12px;font:600 .9rem "Source Serif 4",Georgia,serif;cursor:pointer}
+.padbar .arm{background:#8a2a2a;color:#fff}
+#padText{min-height:9em}
+</style>
 </head>
-
 <body>
-    <canvas id="snow" aria-hidden="true"></canvas>
-    <canvas id="fx" aria-hidden="true"></canvas>
-    <main>
-        <h1 id="title">Advent and 12 Days of Christmas 2026-27</h1>
-        <p class="sub">Twenty-four days of anticipation, twelve days of celebrating.</p>
-        <div class="counts">
-            <div class="cd"><b id="cdX">–</b><span id="lbX">until Christmas</span></div>
-            <div class="cd"><b id="cdE">–</b><span id="lbE">until Epiphany</span></div>
-            <div class="cd"><b id="cdO">0</b><span>of 37 doors opened</span></div>
-        </div>
-        <h2>Advent Lane</h2>
-        <p class="note">December 1–24 · one door a day</p>
-        <div class="row" id="adv"></div>
-        <h2>Christmas Day</h2>
-        <p class="note">December 25 · the first of the twelve days</p>
-        <div class="epi" id="xmas"></div>
-        <h2>The Twelve Days of Christmas</h2>
-        <p class="note">Days 2–12 · December 26 – January 5</p>
-        <div class="row" id="twelve"></div>
-        <h2>Epiphany</h2>
-        <p class="note">January 6 · the star arrives</p>
-        <div class="epi" id="epi"></div>
-        <footer>Doors open at midnight, your local time.</footer>
-    </main>
-    <div class="scene">
-        <button type="button" class="backchip" id="backToday" hidden></button>
-        <svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true">
-            <defs>
-                <g id="pine">
-                    <rect x="-4" y="-8" width="8" height="8" fill="#4a2c1a" />
-                    <polygon points="0,-52 -34,-8 34,-8" style="fill:var(--g,#2f5d50)" />
-                    <polygon points="0,-78 -26,-36 26,-36" style="fill:var(--g,#2f5d50)" />
-                    <polygon points="0,-100 -18,-62 18,-62" style="fill:var(--g,#2f5d50)" />
-                    <polygon points="0,-52 -15.5,-32 15.5,-32" fill="#f3f6fb" />
-                    <polygon points="0,-78 -12,-58 12,-58" fill="#f3f6fb" />
-                    <polygon points="0,-100 -9,-81 9,-81" fill="#f3f6fb" />
+<header>
+  <h1><a href="#" id="home"><span class="kick">What’s the</span> <span class="big"><em>pup</em> up to?</span><span class="collar" aria-hidden="true"><span>🐾</span></span></a></h1>
+  <button id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menuPanel">☰</button>
+  <div id="menuPanel" hidden>
+    <button id="openAbout">About</button>
+    <a id="devLink" target="_blank" rel="noopener">Today’s devotion</a>
+  </div>
+</header>
+<div id="tb" hidden><label><span id="tNow"></span><br><input type="checkbox" id="tLock"> Lock future days</label><br>Test: <input type="date" id="tDate"> <select id="tSlot"><option value="0">Morning</option><option value="1">Afternoon</option><option value="2">Evening</option><option value="3">Night</option></select> <button id="tGo">Show</button></div>
+<dialog id="later"><form method="dialog"><label class="note"><span id="laterTitle"></span><textarea id="laterNote" maxlength="200" rows="3" placeholder="A reminder for that day…"></textarea><small id="laterMsg" role="status"></small></label><button class="dev">Done</button></form></dialog>
+<dialog id="padDlg"><form method="dialog"><label class="note">Note<textarea id="padText" maxlength="2000" rows="10" placeholder="Title on the first line, then your list…"></textarea></label><div class="padbar"><button type="button" id="padAdd">☐ Add item</button><button type="button" id="padTick">✓ Check line</button><button type="button" id="padDel" class="x2">Delete</button></div><button class="dev">Done</button></form></dialog>
+<div id="air" aria-hidden="true"></div>
+<div id="hello"><button id="goToday" class="dev"></button><p id="count"></p></div>
+<div id="cal"></div>
+<p id="toast" role="status" hidden></p>
+<main>
+<div id="day" hidden>
+  <p class="when" id="when"></p>
+  <div class="scene" id="scene" role="img" aria-label="The pup"><svg viewBox="230 0 740 300" preserveAspectRatio="xMidYMax slice"><defs><g id="pine">
+                    <rect x="-4" y="-8" width="8" height="8" fill="#4a2c1a"/>
+                    <polygon points="0,-52 -34,-8 34,-8" style="fill:var(--g,#2f5d50)"/>
+                    <polygon points="0,-78 -26,-36 26,-36" style="fill:var(--g,#2f5d50)"/>
+                    <polygon points="0,-100 -18,-62 18,-62" style="fill:var(--g,#2f5d50)"/>
+                    <polygon points="0,-52 -15.5,-32 15.5,-32" fill="#5f9a62"/>
+                    <polygon points="0,-78 -12,-58 12,-58" fill="#5f9a62"/>
+                    <polygon points="0,-100 -9,-81 9,-81" fill="#5f9a62"/>
                 </g>
                 <g id="labshape">
-                    <ellipse cx="-14" cy="-21" rx="22" ry="20" />
-                    <ellipse cx="-6" cy="-4" rx="13" ry="4.5" />
-                    <path d="M-12 -38 C0 -52 8 -60 16 -68 L32 -58 C30 -44 28 -26 24 -6 L4 -6 C-4 -20 -6 -30 -12 -38Z" />
-                    <rect x="17" y="-30" width="10" height="28" rx="5" />
-                    <ellipse cx="24" cy="-3" rx="9" ry="4.2" />
-                    <ellipse cx="25" cy="-66" rx="12" ry="11" />
-                    <path d="M30 -64 C38 -65 48 -62 50 -57 C50 -52 42 -51 34 -53Z" />
-                    <path d="M19 -72 C9 -71 6 -57 11 -50 C17 -50 23 -58 24 -68Z" />
+                    
+                    <ellipse cx="-14" cy="-21" rx="22" ry="20"/>
+                    <ellipse cx="-6" cy="-4" rx="13" ry="4.5"/>
+                    <path d="M-12 -38 C0 -52 8 -60 16 -68 L32 -58 C30 -44 28 -26 24 -6 L4 -6 C-4 -20 -6 -30 -12 -38Z"/>
+                    <rect x="17" y="-30" width="10" height="28" rx="5"/>
+                    <ellipse cx="24" cy="-3" rx="9" ry="4.2"/>
+                    <ellipse cx="25" cy="-66" rx="12" ry="11"/>
+                    <path d="M30 -64 C38 -65 48 -62 50 -57 C50 -52 42 -51 34 -53Z"/>
+                    <path d="M19 -72 C9 -71 6 -57 11 -50 C17 -50 23 -58 24 -68Z"/>
                 </g>
-                <radialGradient id="glow">
-                    <stop offset="0" stop-color="#f6c453" stop-opacity=".55" />
-                    <stop offset="1" stop-color="#f6c453" stop-opacity="0" />
-                </radialGradient>
-            </defs>
-            <path
-                d="M0 185 C140 140 260 150 380 170 C520 195 640 130 800 140 C960 150 1060 185 1200 150 L1200 300 L0 300Z"
-                fill="#5668a8" opacity=".6" />
-            <use href="#pine" transform="translate(60 185) scale(0.45)" style="--g:#3a5578" />
-            <use href="#pine" transform="translate(100 176) scale(0.4)" style="--g:#3a5578" />
-            <use href="#pine" transform="translate(140 170) scale(0.5)" style="--g:#3a5578" />
-            <use href="#pine" transform="translate(220 170) scale(0.42)" style="--g:#3a5578" />
-            <use href="#pine" transform="translate(280 172) scale(0.48)" style="--g:#3a5578" />
-            <use href="#pine" transform="translate(330 178) scale(0.4)" style="--g:#3a5578" />
-            <use href="#pine" transform="translate(480 198) scale(0.45)" style="--g:#3a5578" />
-            <use href="#pine" transform="translate(520 196) scale(0.5)" style="--g:#3a5578" />
-            <use href="#pine" transform="translate(580 190) scale(0.4)" style="--g:#3a5578" />
-            <use href="#pine" transform="translate(660 170) scale(0.46)" style="--g:#3a5578" />
-            <use href="#pine" transform="translate(740 160) scale(0.4)" style="--g:#3a5578" />
-            <use href="#pine" transform="translate(860 162) scale(0.5)" style="--g:#3a5578" />
-            <use href="#pine" transform="translate(930 168) scale(0.42)" style="--g:#3a5578" />
-            <use href="#pine" transform="translate(1010 176) scale(0.46)" style="--g:#3a5578" />
-            <use href="#pine" transform="translate(1090 184) scale(0.4)" style="--g:#3a5578" />
-            <use href="#pine" transform="translate(1160 175) scale(0.5)" style="--g:#3a5578" />
-            <path
-                d="M0 235 C180 205 340 225 500 232 C650 238 760 205 900 212 C1040 220 1120 240 1200 225 L1200 300 L0 300Z"
-                fill="#b9c7e6" />
-            <use href="#pine" transform="translate(40 245) scale(0.8)" style="--g:#2a5848" />
-            <use href="#pine" transform="translate(90 238) scale(0.7)" style="--g:#2a5848" />
-            <use href="#pine" transform="translate(150 232) scale(0.85)" style="--g:#2a5848" />
-            <use href="#pine" transform="translate(250 232) scale(0.72)" style="--g:#2a5848" />
-            <use href="#pine" transform="translate(330 236) scale(0.8)" style="--g:#2a5848" />
-            <use href="#pine" transform="translate(420 240) scale(0.7)" style="--g:#2a5848" />
-            <use href="#pine" transform="translate(560 246) scale(0.8)" style="--g:#2a5848" />
-            <use href="#pine" transform="translate(640 246) scale(0.72)" style="--g:#2a5848" />
-            <use href="#pine" transform="translate(720 240) scale(0.8)" style="--g:#2a5848" />
-            <use href="#pine" transform="translate(1000 233) scale(0.75)" style="--g:#2a5848" />
-            <use href="#pine" transform="translate(1060 240) scale(0.85)" style="--g:#2a5848" />
-            <use href="#pine" transform="translate(1130 246) scale(0.7)" style="--g:#2a5848" />
-            <use href="#pine" transform="translate(1180 240) scale(0.8)" style="--g:#2a5848" />
-            <g transform="translate(860 224)">
-                <circle cx="-8" cy="-14" r="22" fill="url(#glow)" />
-                <rect x="-22" y="-26" width="44" height="26" fill="#6b4429" />
-                <polygon points="-28,-26 0,-46 28,-26" fill="#8a3a2c" />
-                <polygon points="-27,-27 0,-45 27,-27 23,-27 0,-40 -23,-27" fill="#f3f6fb" />
-                <rect x="14" y="-44" width="6" height="12" fill="#5a3a2a" />
-                <rect x="13" y="-47" width="8" height="4" fill="#f3f6fb" />
-                <rect x="-14" y="-20" width="10" height="9" fill="#f6c453" />
-                <rect x="6" y="-16" width="9" height="16" fill="#3a2214" />
+                <radialGradient id="glow"><stop offset="0" stop-color="#f6c453" stop-opacity=".55"/><stop offset="1" stop-color="#f6c453" stop-opacity="0"/></radialGradient></defs><g id="bg"></g><g id="props"></g><g id="dog" transform="translate(395 290) scale(.5)">
+                <ellipse cx="-4" cy="1" rx="44" ry="4.5" fill="#b9c7e6" opacity=".85"/>
+                <use href="#labshape" style="fill:#59608a;stroke:#59608a;stroke-width:3;stroke-linejoin:round"/>
+                <use href="#labshape" style="fill:#14151b"/>
+                <g id="tl"><path d="M-30 -13 C-42 -13 -52 -9 -57 -3 C-50 -1 -42 -4 -28 -4Z" fill="#59608a" stroke="#59608a" stroke-width="3" stroke-linejoin="round"/><path d="M-30 -13 C-42 -13 -52 -9 -57 -3 C-50 -1 -42 -4 -28 -4Z" fill="#14151b"/></g>
+                <path d="M15 -56 C21 -52 27 -51 31 -52 L31 -47 C26 -45 19 -46 14 -50Z" fill="#b8322f"/>
+                <circle cx="22" cy="-45" r="2.6" fill="#f6c453"/>
+                <circle cx="31" cy="-67" r="1.9" fill="#7a5a3a"/>
+                <circle cx="31.6" cy="-67.6" r=".7" fill="#fff"/>
+                <ellipse cx="49" cy="-58" rx="3.2" ry="2.6" fill="#050507"/>
+                <ellipse cx="48.2" cy="-59" rx="1" ry=".6" fill="#6a6f8a"/>
+                <path d="M33 -55 C38 -53.5 43 -54 47 -55.5" stroke="#3a3d52" stroke-width="1" fill="none" stroke-linecap="round"/>
+                <path d="M19 -71 C11 -70 8 -58 12 -52 C17 -52 22 -59 23 -67Z" fill="#0b0c10" stroke="#3a3d52" stroke-width=".8" stroke-linejoin="round"/>
             </g>
-            <path d="M0 275 C200 255 420 270 620 268 C820 266 1000 252 1200 270 L1200 300 L0 300Z" fill="#e9eef8" />
-            <use href="#pine" transform="translate(55 294) scale(1.5)" style="--g:#1f4a3d" />
-            <use href="#pine" transform="translate(150 290) scale(1.15)" style="--g:#1f4a3d" />
-            <use href="#pine" transform="translate(1150 294) scale(1.5)" style="--g:#1f4a3d" />
-            <use href="#pine" transform="translate(1055 291) scale(1.2)" style="--g:#1f4a3d" />
-            <use href="#pine" transform="translate(1190 296) scale(1.15)" style="--g:#1f4a3d" />
-            <use href="#pine" transform="translate(520 296) scale(0.8)" style="--g:#1f4a3d" />
-            <use href="#pine" transform="translate(590 296) scale(0.6)" style="--g:#1f4a3d" />
-            <g id="props"></g>
-            <g id="dog" class="lab" style="cursor:pointer" transform="translate(395 290) scale(.5)">
-                <ellipse cx="-4" cy="1" rx="44" ry="4.5" fill="#b9c7e6" opacity=".85" />
-                <g class="tail">
-                    <path d="M-30 -13 C-42 -13 -52 -9 -57 -3 C-50 -1 -42 -4 -28 -4Z" fill="#59608a" stroke="#59608a"
-                        stroke-width="3" stroke-linejoin="round" />
-                    <path d="M-30 -13 C-42 -13 -52 -9 -57 -3 C-50 -1 -42 -4 -28 -4Z" fill="#14151b" />
-                </g>
-                <use href="#labshape" style="fill:#59608a;stroke:#59608a;stroke-width:3;stroke-linejoin:round" />
-                <use href="#labshape" style="fill:#14151b" />
-                <path d="M15 -56 C21 -52 27 -51 31 -52 L31 -47 C26 -45 19 -46 14 -50Z" fill="#b8322f" />
-                <circle cx="22" cy="-45" r="2.6" fill="#f6c453" />
-                <circle cx="31" cy="-67" r="1.9" fill="#7a5a3a" />
-                <circle cx="31.6" cy="-67.6" r=".7" fill="#fff" />
-                <ellipse cx="49" cy="-58" rx="3.2" ry="2.6" fill="#050507" />
-                <ellipse cx="48.2" cy="-59" rx="1" ry=".6" fill="#6a6f8a" />
-                <path d="M33 -55 C38 -53.5 43 -54 47 -55.5" stroke="#3a3d52" stroke-width="1" fill="none"
-                    stroke-linecap="round" />
-                <path d="M19 -71 C11 -70 8 -58 12 -52 C17 -52 22 -59 23 -67Z" fill="#0b0c10" stroke="#3a3d52"
-                    stroke-width=".8" stroke-linejoin="round" />
-            </g>
-            <g id="propsF"></g>
-        </svg>
-    </div>
-    <div class="testbar" id="tb"><b>Test mode</b>
-        <label><input type="checkbox" id="tAll"> Unlock all doors (ignore dates)</label>
-        <label>Pretend today is <input type="date" id="tDate"></label>
-        <button id="tReset">Reset opened doors</button> <button id="tStar">Shooting star</button>
-    </div>
-    <div class="tip" id="tip" role="status"></div>
-    <nav class="menu" aria-label="Menu">
-        <button class="burger" id="menuBtn" aria-label="Menu" aria-expanded="false"
-            aria-controls="menuPanel"><span></span><span></span><span></span></button>
-        <div class="menu-panel" id="menuPanel" hidden>
-            <button type="button" id="goToday">Go to today's door</button>
-            <button type="button" id="openAbout">About this calendar</button>
-            <a href="https://wels.net/dev-daily/" target="_blank" rel="noopener">Daily devotions (opens in a new
-                tab)</a>
-        </div>
-    </nav>
-    <dialog id="about">
-        <div class="card about">
-            <button class="close" aria-label="Close" onclick="about.close()">×</button>
-            <h3>About this calendar</h3>
+            <g id="propsF"></g><g id="cg"></g><rect id="shade" x="-400" y="-100" width="1800" height="500" fill="#0a1030" opacity="0" pointer-events="none"/></svg></div>
+  <p class="hint">Tap the pup to pet him, or tap anywhere else to play fetch.</p>
+  <p class="cap" id="cap"></p>
+  <div class="story" id="story"></div>
+  <div class="catbox" id="catbox" hidden></div>
+  <label class="note">My note<textarea id="note" maxlength="200" rows="2" placeholder="A thought or a reminder…"></textarea><small id="noteMsg" role="status"></small></label>
+  <div class="nav">
+    <button id="prev">‹ Day before</button>
+    <button id="today">Calendar</button>
+    <button id="next">Next day ›</button>
+  </div>
+  <a class="dev" id="devBtn" target="_blank" rel="noopener">Read today’s devotion</a>
+  </div>
 
-            <p>This calendar is a little village of 37 doors, made as a Christmas gift. Twenty-four doors count down
-                Advent
-                (December 1–24), then Christmas Day opens the twelve days of Christmas, which run through January 5, and
-                the last door opens on Epiphany, January 6.</p>
-            <p>Each door opens at midnight on its date, by the clock where you are. </p>
-
-            <h4>Christmas: God keeps his promise</h4>
-            <p>Christmas celebrates the birth of Jesus, God's own Son becoming a person like you and me. The Bible does
-                not present this as
-                a surprise. It is the keeping of a promise God made right after the fall into sin, when he said that the
-                woman's offspring would crush the serpent's head (Genesis 3:15). Through patriarchs, kings and prophets
-                he kept pointing ahead to the one who would come.</p>
-
-            <h4>Foretold by Isaiah</h4>
-            <p>About seven centuries before Bethlehem, the prophet Isaiah wrote of a child who would be God with us. He
-                foretold the sign of Immanuel (Isaiah 7:14), a shoot from the stem of Jesse, David's father (Isaiah
-                11:1), a voice in the wilderness preparing the way (Isaiah 40:3), and a suffering servant wounded for
-                our transgressions (Isaiah 53). Most of all he wrote:</p>
-            <blockquote>For unto us a child is born, unto us a son is given: and the government shall be upon his
-                shoulder: and his name shall be called Wonderful, Counsellor, The mighty God, The everlasting Father,
-                The Prince of Peace.<cite>Isaiah 9:6 (KJV)</cite></blockquote>
-            <p>Matthew explains that Isaiah's promise is fulfilled in Jesus' birth:</p>
-            <blockquote>Now all this was done, that it might be fulfilled which was spoken of the Lord by the prophet,
-                saying, Behold, a virgin shall be with child, and shall bring forth a son, and they shall call his name
-                Emmanuel, which being interpreted is, God with us.<cite>Matthew 1:22–23 (KJV)</cite></blockquote>
-
-            <h4>The fulfillment of the law</h4>
-            <p>God's law demands perfect holiness, a life without any sin, and none of us has met that requirement. So
-                the Son of God came
-                "made under the law" to redeem those under it (Galatians 4:4–5). Jesus said, "Think not that I am come
-                to destroy the law, or the prophets: I am not come to destroy, but to fulfil" (Matthew 5:17). He lived
-                the perfect life we could not live, and on the cross he bore the punishment our sins deserved. That is
-                why "Christ is the end of the law for righteousness to every one that believeth" (Romans 10:4).</p>
-            <p>After his resurrection Jesus showed his disciples that everything written about him in the law of Moses,
-                the prophets and the psalms had to be fulfilled (Luke 24:44). Christmas is where that rescue begins:
-                "the Word was made flesh, and dwelt among us" (John 1:14). It is God's plan from the beginning, and
-                forgiveness and life are his gift, received by faith and not earned.</p>
-
-            <h4>The Twelve Days of Christmas</h4>
-            <p>Christmas is a season, not a single day. Advent, from the Latin for "coming," is the weeks of
-                preparation. Then Christmas begins on December 25 and lasts twelve days, through January 5, the night
-                traditionally called Twelfth Night. In this calendar December 25 is Day 1 and January 5 is Day 12.</p>
-            <p>January 6 is Epiphany, meaning "appearing." It remembers the wise men who followed the star to worship
-                the child (Matthew 2), and Christ revealed to all the nations. The season also remembers the baptism of
-                Jesus, when the heavens were opened and the Spirit of God descended like a dove (Matthew 3:16).</p>
-            <p>The song "The Twelve Days of Christmas" is an English carol, first printed in 1780. Its gifts, from the
-                partridge to the drummers, add up to 364. It's a fun way to keep the celebration going, so each of the
-                twelve days here names its gift.</p>
-
-            <h4>Keep reading</h4>
-            <p><a href="https://wels.net/dev-daily/" target="_blank" rel="noopener">Daily devotions from WELS</a> (opens
-                in a new tab) make a good companion for the season and the year ahead.</p>
-        </div>
-    </dialog>
-    <dialog id="dlg">
-        <div class="card" id="card"></div>
-    </dialog>
-
-    <script>
-        /* ===== EASY CONFIG ===== */
-        // giphy key is MlrFcry2u6xcGB0EATuYWEdcJv4Nd8uw but it puts in some dumb/silly things
-        const GIPHY_KEY = "";   // optional: free key from developers.giphy.com auto-fills GIFs for every theme
-        // OVERRIDE - this is to force a custom image with a caption.
-        // Optional per-day overrides. Keys are building numbers 1–37
-        // (1–24 = Dec 1–24, 25–36 = Dec 25–Jan 5, 37 = Jan 6).
-        // Add { yt:"YOUTUBE_ID" } or { img:"https://...gif" } or { note:"your own message" }.
-        const OVERRIDE = {
-            // 5: { yt:"dQw4w9WgXcQ" },
-            // 12:{ img:"media/12.gif", note:"Remember this day on the lake?" },
-            25: {
-                img: "https://files.peakd.com/file/peakd-hive/railroadmccoy/23wzzdyq8oEpR9a1orUGPqAqQYaR64CmzrwUPnsXNkBpf72VuBChprMF9ddUTD4cxGzDL.gif", note: "Merry Christmas from Martha."
-            },
-            37: {
-                img: "https://files.peakd.com/file/peakd-hive/railroadmccoy/23wgWDMH66aNgmv7bcbcgaKn8R4aENjq28Wy6Aos4B6h856aWZmXdpivwaUbDzZJTkxd6.jpg", note: "Happy Epiphany from little Martha."
-            },
-        };
-        /* Or just drop files into /media named 1.jpg … 37.jpg (also png, webp, gif, mp4). */
-
-        /* ===== CONTENT (KJV) ===== */
-        const V = [
-            ["Isaiah 9:2", "The people that walked in darkness have seen a great light: they that dwell in the land of the shadow of death, upon them hath the light shined."],
-            ["Jeremiah 29:11", "For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end."],
-            ["Romans 15:13", "Now the God of hope fill you with all joy and peace in believing, that ye may abound in hope, through the power of the Holy Ghost."],
-            ["Isaiah 40:31", "But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint."],
-            ["Lamentations 3:22–23", "It is of the LORD's mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness."],
-            ["Isaiah 7:14", "Therefore the Lord himself shall give you a sign; Behold, a virgin shall conceive, and bear a son, and shall call his name Immanuel."],
-            ["Micah 5:2", "But thou, Bethlehem Ephratah, though thou be little among the thousands of Judah, yet out of thee shall he come forth unto me that is to be ruler in Israel."],
-            ["Psalm 130:5", "I wait for the LORD, my soul doth wait, and in his word do I hope."],
-            ["Isaiah 9:6", "For unto us a child is born, unto us a son is given: and the government shall be upon his shoulder: and his name shall be called Wonderful, Counsellor, The mighty God, The everlasting Father, The Prince of Peace."],
-            ["Hebrews 6:19", "Which hope we have as an anchor of the soul, both sure and stedfast."],
-            ["Matthew 5:17", "Think not that I am come to destroy the law, or the prophets: I am not come to destroy, but to fulfil."],
-            ["Galatians 4:4–5", "But when the fulness of the time was come, God sent forth his Son, made of a woman, made under the law, to redeem them that were under the law, that we might receive the adoption of sons."],
-            ["Isaiah 43:1", "Fear not: for I have redeemed thee, I have called thee by thy name; thou art mine."],
-            ["Psalm 27:14", "Wait on the LORD: be of good courage, and he shall strengthen thine heart: wait, I say, on the LORD."],
-            ["Isaiah 35:1", "The wilderness and the solitary place shall be glad for them; and the desert shall rejoice, and blossom as the rose."],
-            ["Psalm 121:1–2", "I will lift up mine eyes unto the hills, from whence cometh my help. My help cometh from the LORD, which made heaven and earth."],
-            ["Romans 8:24–25", "For we are saved by hope: but hope that is seen is not hope: for what a man seeth, why doth he yet hope for? But if we hope for that we see not, then do we with patience wait for it."],
-            ["Romans 10:4", "For Christ is the end of the law for righteousness to every one that believeth."],
-            ["Luke 1:30–31", "And the angel said unto her, Fear not, Mary: for thou hast found favour with God. And, behold, thou shalt conceive in thy womb, and bring forth a son, and shalt call his name JESUS."],
-            ["Luke 1:46–47", "And Mary said, My soul doth magnify the Lord, and my spirit hath rejoiced in God my Saviour."],
-            ["Ephesians 1:7", "In whom we have redemption through his blood, the forgiveness of sins, according to the riches of his grace."],
-            ["Luke 1:68", "Blessed be the Lord God of Israel; for he hath visited and redeemed his people."],
-            ["Luke 1:78–79", "Through the tender mercy of our God; whereby the dayspring from on high hath visited us, to give light to them that sit in darkness and in the shadow of death, to guide our feet into the way of peace."],
-            ["Luke 2:10–11", "And the angel said unto them, Fear not: for, behold, I bring you good tidings of great joy, which shall be to all people. For unto you is born this day in the city of David a Saviour, which is Christ the Lord."],
-            /* Twelve Days */
-            ["John 1:14", "And the Word was made flesh, and dwelt among us, (and we beheld his glory, the glory as of the only begotten of the Father,) full of grace and truth."],
-            ["Luke 2:20", "And the shepherds returned, glorifying and praising God for all the things that they had heard and seen, as it was told unto them."],
-            ["John 1:4–5", "In him was life; and the life was the light of men. And the light shineth in darkness; and the darkness comprehended it not."],
-            ["Luke 2:52", "And Jesus increased in wisdom and stature, and in favour with God and man."],
-            ["Luke 2:29–30", "Lord, now lettest thou thy servant depart in peace, according to thy word: for mine eyes have seen thy salvation."],
-            ["Titus 2:11", "For the grace of God that bringeth salvation hath appeared to all men."],
-            ["Psalm 65:11", "Thou crownest the year with thy goodness; and thy paths drop fatness."],
-            ["Numbers 6:24–26", "The LORD bless thee, and keep thee: the LORD make his face shine upon thee, and be gracious unto thee: the LORD lift up his countenance upon thee, and give thee peace."],
-            ["Romans 13:10", "Love worketh no ill to his neighbour: therefore love is the fulfilling of the law."],
-            ["Philippians 1:6", "Being confident of this very thing, that he which hath begun a good work in you will perform it until the day of Jesus Christ."],
-            ["Revelation 21:4", "And God shall wipe away all tears from their eyes; and there shall be no more death, neither sorrow, nor crying, neither shall there be any more pain: for the former things are passed away."],
-            ["Isaiah 60:1", "Arise, shine; for thy light is come, and the glory of the LORD is risen upon thee."],
-            ["Matthew 2:10–11", "When they saw the star, they rejoiced with exceeding great joy. And when they were come into the house, they saw the young child with Mary his mother, and fell down, and worshipped him."]
-        ];
-        const GIFTS = ["a Partridge in a Pear Tree", "Two Turtle Doves", "Three French Hens", "Four Calling Birds", "Five Gold Rings", "Six Geese a-Laying", "Seven Swans a-Swimming", "Eight Maids a-Milking", "Nine Ladies Dancing", "Ten Lords a-Leaping", "Eleven Pipers Piping", "Twelve Drummers Drumming"];
-        const TH = [
-            {
-                e: "🐕‍🦺", n: "Black Lab", q: "black labrador", dog: "labrador", bg: "linear-gradient(135deg,#1b1b24,#3b3f58)", L: [
-                    "A black lab, a fire, and you: the winter trifecta.",
-                    "Labs have water-resistant double coats and otter-like tails, built for swimming.",
-                    "Today's assignment: give a lab (any lab) a belly rub.",
-                    "Coupon: one extra-long dog-park walk, my treat.",
-                    "Black labs: 100% handsome, 0% concept of personal space.",
-                    "Labs trace back to Newfoundland, where they helped fishermen haul in nets and fish.",
-                    "Name a future black lab. Go."]
-            },
-            {
-                e: "🦆", n: "Bird Dogs", q: "bird dog pointer", dog: ["pointer/german", "setter/english", "setter/irish", "spaniel/brittany", "retriever/golden"], bg: "linear-gradient(135deg,#6b4a2b,#a8814f)", L: [
-                    "Pointers freeze mid-stride when they catch scent. That's the 'point'.",
-                    "Pointers point, spaniels flush, retrievers fetch. A whole team!",
-                    "Coupon: a Saturday at a wildlife area watching bird dogs work.",
-                    "A good bird dog has a 'soft mouth', carrying a bird without a mark.",
-                    "Setters, pointers, spaniels: which would you pick?",
-                    "Today: grab binoculars and spot a cardinal."]
-            },
-            {
-                e: "🛶", n: "Kayaking", q: "kayaking", bg: "linear-gradient(135deg,#1f6f8b,#7fc8d9)", L: [
-                    "Coupon: one sunrise paddle, thermos of cocoa included.",
-                    "Wait for calm water. Advent is a good season to paddle slow.",
-                    "Plan the spring route: which lake first?",
-                    "'Kayak' comes from an Inuit word for a hunter's boat.",
-                    "Paddle tip: rotate your torso, not just your arms.",
-                    "Dream list: three waters to paddle this year."]
-            },
-            {
-                e: "🥾", n: "Hiking", q: "hiking", bg: "linear-gradient(135deg,#2f5d50,#8fb58a)", L: [
-                    "Coupon: a winter trail walk, snacks on me.",
-                    "Tip: wool socks beat cotton, always.",
-                    "Pick a trail for the first hike of the new year.",
-                    "Fresh snow, quiet woods, boots crunching. That's the day.",
-                    "Hiking is just walking with better scenery.",
-                    "Dream list: one new trailhead to explore this year."]
-            },
-            {
-                e: "🚴", n: "Bicycling", q: "cycling bicycle ride", bg: "linear-gradient(135deg,#b8322f,#e58a62)", L: [
-                    "Coupon: one bike ride and a coffee stop. You pick the route.",
-                    "Tip: lights on in winter, even in daytime.",
-                    "Set a spring ride goal: 25 miles? 50?",
-                    "Modern bicycles took off in the 1880s with the 'safety bicycle'.",
-                    "Dream: a gravel-trail weekend away.",
-                    "Tune up the bike now so spring starts with a ride."]
-            },
-            {
-                e: "🏓", n: "Pickleball", q: "pickleball", bg: "linear-gradient(135deg,#6a8f1f,#c9dc5a)", L: [
-                    "Coupon: a pickleball match. Loser buys coffee.",
-                    "Pickleball began in 1965 on Bainbridge Island, Washington.",
-                    "Stay out of the kitchen, unless the ball bounces first.",
-                    "Dink, dink, drop. Patience wins points.",
-                    "Dream: find a court in a new town this year.",
-                    "Challenge: a rematch. Winner picks dinner."]
-            }
-        ];
-        const PAL = [["#d9a066", "#7a3b2e"], ["#e8dcc0", "#2f5d50"], ["#c97b7b", "#4a3a5e"], ["#9db8d2", "#2a3f6b"], ["#e6c26b", "#7a3b2e"], ["#b9c9a3", "#5a3a2a"]];
-
-        /* ===== DATES ===== */
-        const q = new URLSearchParams(location.search);
-        const TEST = { all: q.get("all") === "1", date: q.get("date") || "" };
-        const now = () => TEST.date ? new Date(TEST.date + "T12:00:00") : new Date();
-        const n0 = new Date();
-        const Y = n0.getMonth() <= 1 ? n0.getFullYear() - 1 : n0.getFullYear();
-        const dateOf = i => i < 24 ? new Date(Y, 11, i + 1) : i < 36 ? new Date(Y, 11, 25 + (i - 24)) : new Date(Y + 1, 0, 6);
-        const day0 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-        const fmt = d => d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
-        const short = d => d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
-
-        /* ===== STATE ===== */
-        let seen = {};
-        try { seen = JSON.parse(localStorage.getItem("advent-" + Y) || "{}") } catch (e) { }
-        const save = () => { try { localStorage.setItem("advent-" + Y, JSON.stringify(seen)) } catch (e) { } };
-
-        /* ===== BUILD VILLAGE ===== */
-        const btns = [];
-        function mk(i) {
-            const b = document.createElement("button");
-            const big = i === 24 || i === 36;
-            const p = PAL[i % PAL.length];
-            b.className = "b t" + (big ? 2 : i % 4) + (i === 24 ? " xm" : "");
-            const wallC = i === 24 ? "" : ' style="background:' + p[0] + '"', roofC = (i === 24 || (big ? 2 : i % 4) === 1) ? "" : ' style="background:' + p[1] + '"'; // plain colors: browser dark-mode extensions mangle var()
-            const num = i < 24 ? i + 1 : i === 24 ? "1" : i < 36 ? i - 23 : "✦";
-            const lab = i === 24 ? short(dateOf(i)) + " · Day 1 of 12" : i === 36 ? short(dateOf(i)) + " · Epiphany" : short(dateOf(i));
-            b.innerHTML = '<div class="h"><i class="roof' + "\"" + roofC + '></i><i class="wall"' + wallC + '></i><i class="win"></i><i class="door"></i>' + (big ? '<i class="star">★</i>' : '') + '<span class="n">' + num + '</span></div><span class="dt">' + lab + '</span>';
-            b.setAttribute("aria-label", i < 24 ? "Advent day " + (i + 1) + ", " + short(dateOf(i)) : i === 24 ? "Christmas Day, day 1 of the twelve days" : i < 36 ? "Day " + (i - 23) + " of Christmas, " + short(dateOf(i)) : "Epiphany");
-            b.onclick = () => tap(i, b);
-            btns[i] = b;
-            return b;
-        }
-        const adv = document.getElementById("adv"), tw = document.getElementById("twelve"), ep = document.getElementById("epi");
-        for (let i = 0; i < 24; i++)adv.append(mk(i));
-        for (let i = 25; i < 36; i++)tw.append(mk(i));
-        document.getElementById("xmas").append(mk(24));
-        ep.append(mk(36));
-
-        function unlocked(i) { return TEST.all || now() >= day0(dateOf(i)) }
-        function refresh() {
-            const n = now(), t = day0(n).getTime();
-            btns.forEach((b, i) => {
-                const d = day0(dateOf(i)).getTime();
-                b.classList.toggle("lock", !unlocked(i));
-                b.classList.toggle("today", d === t && unlocked(i) && !seen[i]);
-                b.classList.toggle("open", !!seen[i]);
-            });
-            const dd = (d) => Math.round((day0(d) - day0(n)) / 864e5);
-            const x = dd(new Date(Y, 11, 25)), e = dd(new Date(Y + 1, 0, 6));
-            const set = (id, lb, v, a, b2) => {
-                document.getElementById(id).textContent = v > 0 ? v : v === 0 ? "Today!" : "✓";
-                document.getElementById(lb).textContent = v > 0 ? (v === 1 ? "day " + a : "days " + a) : v === 0 ? b2 : "complete";
-            };
-            set("cdX", "lbX", x, "until Christmas", "Merry Christmas!");
-            set("cdE", "lbE", e, "until Epiphany", "Epiphany: the star arrives");
-        }
-        refresh(); setInterval(refresh, 60000);
-
-        /* ===== OPEN A DOOR ===== */
-        const tip = document.getElementById("tip");
-        function say(m) { tip.textContent = m; tip.classList.add("on"); clearTimeout(say.t); say.t = setTimeout(() => tip.classList.remove("on"), 2200) }
-        function tap(i, b) {
-            if (!unlocked(i)) {
-                b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
-                say("This door opens " + short(dateOf(i)) + " 🎁"); return;
-            }
-            const r = b.getBoundingClientRect();
-            b.classList.add("pop"); setTimeout(() => b.classList.remove("pop"), 450);
-            burst(r.left + r.width / 2, r.top + r.height / 2);
-            seen[i] = 1; save(); refresh();
-            setTimeout(() => show(i), matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 420);
-        }
-        let cache = {}; try { cache = JSON.parse(localStorage.getItem("advent-media-" + Y) || "{}") } catch (e) { }
-        function mediaInto(el, i, th) {
-            const o = OVERRIDE[i + 1] || {};
-            // Activity days (kayak, hike, bike, pickleball) show a lab or bird dog, alternating door by door
-            const pet = th.dog ? th : ((i + Math.floor(i / 6)) % 2 ? TH[1] : TH[0]);
-            const emo = th.dog ? th.e : (pet === TH[0] ? "🐕‍🦺" : "🐕");
-            const ph = () => { el.innerHTML = '<div class="ph">' + emo + '<small>' + pet.n + '</small></div>' };
-            const tag = t => { // test mode only: shows which source actually loaded
-                if (q.has("test") || TEST.all || TEST.date) {
-                    const d = document.createElement("small");
-                    d.style.cssText = "display:block;padding:4px 8px;background:#fffbe6;color:#222;font:12px system-ui";
-                    d.textContent = "source: " + t; el.after(d)
-                }
-            };
-            const put = u => { const im = new Image(); im.alt = pet.n; im.onload = () => { el.innerHTML = ""; el.append(im); tag("auto-fetched " + u) }; im.src = u };
-            const auto = async () => { // last resort: auto-fetched, then remembered so the same picture returns
-                try {
-                    let u = cache[i];
-                    if (!u) {
-                        if (GIPHY_KEY) {
-                            const r = await (await fetch("https://api.giphy.com/v1/gifs/search?api_key=" + GIPHY_KEY + "&limit=25&rating=g&q=" + encodeURIComponent(th.dog ? th.q : pet.q + " " + th.q))).json();
-                            u = r.data[Math.floor(Math.random() * r.data.length)].images.downsized_medium.url;
-                        } else if (pet.dog) {
-                            const br = typeof pet.dog === "string" ? pet.dog : pet.dog[Math.floor(Math.random() * pet.dog.length)];
-                            u = (await (await fetch("https://dog.ceo/api/breed/" + br + "/images/random")).json()).message;
-                        }
-                        if (u) { cache[i] = u; try { localStorage.setItem("advent-media-" + Y, JSON.stringify(cache)) } catch (e) { } }
-                    }
-                    if (u) put(u);
-                } catch (e) { }
-            };
-            ph();
-            if (o.yt) { el.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + o.yt + '" allowfullscreen loading="lazy" title="Video"></iframe>'; return }
-            const list = o.img ? [o.img] : ["jpg", "jpeg", "png", "webp", "gif"].map(x => "media/" + (i + 1) + "." + x);
-            (function next(k) {
-                if (k >= list.length) {
-                    const v = document.createElement("video"); v.src = "media/" + (i + 1) + ".mp4"; v.controls = true; v.playsInline = true; v.loop = true;
-                    v.onloadeddata = () => { el.innerHTML = ""; el.append(v); tag(v.src) }; v.onerror = auto; return;
-                }
-                const im = new Image();
-                im.onload = () => { el.innerHTML = ""; el.append(im); tag(list[k]) };
-                im.onerror = () => next(k + 1);
-                im.alt = th.n; im.src = list[k];
-            })(0);
-        }
-        function show(i) {
-            const d = dateOf(i), th = TH[i % 6], line = th.L[Math.floor(i / 6)] || th.L[0], o = OVERRIDE[i + 1] || {};
-            const title = i < 24 ? "Advent, day " + (i + 1) : i === 24 ? "Christmas Day, the first day of Christmas" : i < 36 ? "On the " + (["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth"][i - 24]) + " day of Christmas" : "Epiphany";
-            const sub = i >= 24 && i < 36 ? GIFTS[i - 24] + " · " : "";
-            document.getElementById("card").innerHTML =
-                '<button class="close" aria-label="Close" onclick="dlg.close()">×</button>' +
-                '<h3>' + title + '</h3><p class="when">' + sub + fmt(d) + '</p>' +
-                (art(i) ? '<div class="art">' + art(i) + '</div>' : '') +
-                '<div id="pupSlot"></div>' +
-                '<blockquote>' + V[i][1] + '<cite>' + V[i][0] + ' (KJV)</cite></blockquote>' +
-                '<div class="media" id="med" style="--bg:' + th.bg + '"></div>' +
-                '<p class="treat">' + (o.note || line) + '</p>' +
-                '<div class="nav"><button type="button" id="pv">‹ Earlier</button><a class="dev" href="https://wels.net/dev-daily/" target="_blank" rel="noopener" aria-label="Read the daily devotion (opens in a new tab)">Daily devotion</a><button type="button" id="nx">Later ›</button></div>';
-            mediaInto(document.getElementById("med"), i, th);
-            let pj = -1, nj = -1;
-            for (let j = i - 1; j >= 0; j--) if (unlocked(j)) { pj = j; break; }
-            for (let j = i + 1; j < 37; j++) if (unlocked(j)) { nj = j; break; }
-            const go = (id, j) => { const nb = document.getElementById(id); if (j < 0) nb.disabled = true; else nb.onclick = () => { seen[j] = 1; save(); refresh(); show(j); }; };
-            go("pv", pj); go("nx", nj);
-            window.dogDay && window.dogDay(i);
-            pupIn(document.getElementById("pupSlot"));
-            if (!dlg.open) dlg.showModal();
-        }
-        const dlg = document.getElementById("dlg");
-        dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close() });
-        dlg.addEventListener("close", () => { dlg.querySelectorAll("iframe,video").forEach(x => x.remove()) });
-
-        /* ===== MENU + ABOUT ===== */
-        {
-            const mb = document.getElementById("menuBtn"), mp = document.getElementById("menuPanel"), ab = document.getElementById("about");
-            const menu = o => { mp.hidden = !o; mb.setAttribute("aria-expanded", String(o)) };
-            mb.onclick = e => { e.stopPropagation(); menu(mp.hidden) };
-            document.addEventListener("click", () => menu(false));
-            document.addEventListener("keydown", e => { if (e.key === "Escape") menu(false) });
-            document.getElementById("openAbout").onclick = () => { menu(false); ab.showModal(); ab.scrollTop = 0 };
-            ab.addEventListener("click", e => { if (e.target === ab) ab.close() });
-        }
-
-        /* ===== INTERACTIVE EXTRAS ===== */
-        function burst(x, y, kind) { // sparkles when a door opens, hearts when the pup is petted
-            if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-            const heart = kind === "heart", c = document.getElementById("fx"), g = c.getContext("2d");
-            c.width = innerWidth; c.height = innerHeight;
-            const cols = ["#f6c453", "#f3f6fb", "#b8322f", "#7fc8d9"];
-            const ps = Array.from({ length: heart ? 9 : 36 }, () => ({ x, y, vx: (Math.random() - .5) * (heart ? 3 : 9), vy: heart ? -(Math.random() * 1.5 + 1) : -(Math.random() * 7 + 2), r: Math.random() * 4 + 2, c: cols[Math.floor(Math.random() * cols.length)] }));
-            let t = 0;
-            (function f() {
-                g.clearRect(0, 0, c.width, c.height); t++;
-                ps.forEach(p => {
-                    p.x += p.vx; p.y += p.vy; if (!heart) p.vy += .25;
-                    g.globalAlpha = Math.max(0, 1 - t / (heart ? 80 : 55));
-                    if (heart) { g.font = "20px serif"; g.fillText("❤️", p.x, p.y); } else { g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); }
-                });
-                if (t < 80) requestAnimationFrame(f); else g.clearRect(0, 0, c.width, c.height);
-            })();
-        }
-        {   // the lab: a rare idle tail wag, a happy wag when petted
-            const lab = document.querySelector(".lab");
-            const wag = (cls, ms) => { lab.classList.add(cls); setTimeout(() => lab.classList.remove(cls), ms); };
-            if (!matchMedia("(prefers-reduced-motion:reduce)").matches)
-                (function idle() { setTimeout(() => { wag("wag", 1700); idle(); }, 12000 + Math.random() * 13000); })();
-            lab.addEventListener("click", () => {
-                wag("happy", 2800);
-                const r = lab.getBoundingClientRect();
-                burst(r.left + r.width / 2, r.top + r.height * .15, "heart");
-                say("Woof! 🐾");
-            });
-        }
-        function goToday() { // scroll to today's door (or the latest unlocked one) and bounce it
-            const t = day0(now()).getTime();
-            let k = btns.findIndex((_, i) => day0(dateOf(i)).getTime() === t);
-            if (k < 0) for (let i = 0; i < 37; i++) if (unlocked(i)) k = i;
-            if (k < 0) { say("The first door opens " + short(dateOf(0)) + " 🎁"); return; }
-            btns[k].scrollIntoView({ behavior: "smooth", block: "center" });
-            btns[k].classList.add("ping"); setTimeout(() => btns[k].classList.remove("ping"), 2000);
-        }
-        document.getElementById("goToday").onclick = goToday;
-        if (btns.some(b => b.classList.contains("today"))) setTimeout(goToday, 900);
-        dlg.addEventListener("keydown", e => {
-            if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-            const nb = document.getElementById(e.key === "ArrowLeft" ? "pv" : "nx"); if (nb && !nb.disabled) nb.click();
-        });
-        { // opened-doors counter (wraps refresh)
-            const upd = () => { document.getElementById("cdO").textContent = Object.keys(seen).length; };
-            const base = refresh; refresh = function () { base(); upd(); }; upd();
-        }
-
-        /* ===== HAND-DRAWN ART (Christmas Day nativity, Epiphany baptism) ===== */
-        const ART_NATIVITY = `<svg viewBox="0 0 560 220" role="img" aria-label="Nativity: Mary and Joseph beside the baby Jesus in the manger beneath the star of Bethlehem">
-<defs><linearGradient id="nsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1233"/><stop offset="1" stop-color="#34447f"/></linearGradient>
-<radialGradient id="ngl"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>
-<rect width="560" height="220" fill="url(#nsk)"/>
-<g fill="#fff" opacity=".8"><circle cx="40" cy="30" r="1.4"/><circle cx="95" cy="62" r="1"/><circle cx="150" cy="22" r="1.3"/><circle cx="420" cy="26" r="1.4"/><circle cx="480" cy="64" r="1"/><circle cx="525" cy="30" r="1.3"/><circle cx="360" cy="52" r="1"/><circle cx="200" cy="55" r="1"/></g>
-<polygon points="280,42 236,160 324,160" fill="#ffe9a8" opacity=".13"/>
-<circle cx="280" cy="38" r="42" fill="url(#ngl)" opacity=".6"/>
-<path d="M280 8 L286 30 L308 38 L286 46 L280 68 L274 46 L252 38 L274 30Z" fill="#ffe9a8"/>
-<path d="M0 168 C90 140 170 150 250 164 C350 148 450 135 560 158 L560 220 L0 220Z" fill="#1d2858"/>
-<path d="M0 192 C140 184 420 184 560 192 L560 220 L0 220Z" fill="#4a3b32"/>
-<rect x="172" y="98" width="212" height="96" fill="#171330" opacity=".85"/>
-<circle cx="280" cy="170" r="78" fill="url(#ngl)" opacity=".5"/>
-<rect x="166" y="94" width="9" height="102" fill="#6b4429"/><rect x="381" y="94" width="9" height="102" fill="#6b4429"/>
-<polygon points="146,102 278,60 410,102 402,112 278,76 154,112" fill="#8a6a3a"/>
-<polygon points="146,102 278,60 410,102 405,106 278,66 151,106" fill="#f3f6fb"/>
-<ellipse cx="190" cy="193" rx="12" ry="7" fill="#f3f6fb"/><circle cx="180" cy="188" r="4.5" fill="#3a2d2a"/>
-<ellipse cx="364" cy="184" rx="17" ry="10" fill="#6b6360"/><ellipse cx="381" cy="174" rx="8" ry="5.5" fill="#6b6360"/><polygon points="378,170 380,160 384,170" fill="#6b6360"/>
-<path d="M252 180 L308 180 L300 195 L260 195Z" fill="#8a5a33"/>
-<ellipse cx="280" cy="179" rx="28" ry="6" fill="#e0b85a"/>
-<circle cx="280" cy="170" r="24" fill="url(#ngl)"/>
-<ellipse cx="282" cy="174" rx="14" ry="7" fill="#f3f0e6"/><circle cx="269" cy="172" r="6" fill="#e8b98c"/><circle cx="269" cy="172" r="10" fill="none" stroke="#f6c453" stroke-width="1.5"/>
-<path d="M204 196 C204 166 214 152 228 152 C242 152 248 168 250 196Z" fill="#2f5fa8"/>
-<circle cx="230" cy="143" r="11" fill="#dbe6f7"/><circle cx="233" cy="144" r="7" fill="#e8b98c"/>
-<ellipse cx="251" cy="172" rx="5" ry="3.5" fill="#e8b98c"/>
-<path d="M316 196 L320 142 C320 134 346 134 346 142 L352 196Z" fill="#8a5a33"/>
-<circle cx="333" cy="128" r="9" fill="#e8b98c"/><path d="M324 125 C324 112 343 112 343 125Z" fill="#7a3b2e"/><path d="M326 130 C328 142 339 142 341 130 C337 134 330 134 326 130Z" fill="#4a2c1a"/>
-<line x1="358" y1="196" x2="358" y2="116" stroke="#5a3a2a" stroke-width="3" stroke-linecap="round"/>
-</svg>`;
-        const ART_BAPTISM = `<svg viewBox="0 0 560 220" role="img" aria-label="The baptism of Jesus in the Jordan: John the Baptist and Jesus in the river as a dove descends in a beam of light">
-<defs><linearGradient id="bsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b86c9"/><stop offset=".6" stop-color="#cfe0f5"/><stop offset="1" stop-color="#f3d9a8"/></linearGradient>
-<linearGradient id="bbm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4" stop-opacity=".85"/><stop offset="1" stop-color="#fff3c4" stop-opacity=".1"/></linearGradient>
-<radialGradient id="bgl"><stop offset="0" stop-color="#fff8d6"/><stop offset="1" stop-color="#fff8d6" stop-opacity="0"/></radialGradient></defs>
-<rect width="560" height="220" fill="url(#bsk)"/>
-<path d="M0 150 C80 118 170 130 250 142 C340 126 450 112 560 140 L560 220 L0 220Z" fill="#8fa8c9"/>
-<polygon points="250,0 330,0 318,150 262,150" fill="url(#bbm)"/>
-<g fill="#fff" opacity=".92"><ellipse cx="170" cy="16" rx="78" ry="17"/><ellipse cx="395" cy="18" rx="88" ry="17"/><ellipse cx="250" cy="6" rx="42" ry="10"/><ellipse cx="335" cy="6" rx="42" ry="10"/></g>
-<path d="M0 156 C60 142 150 148 196 166 L196 220 L0 220Z" fill="#6e8f5a"/>
-<path d="M380 160 C440 140 500 144 560 150 L560 220 L380 220Z" fill="#6e8f5a"/>
-<rect x="486" y="112" width="6" height="44" fill="#5a3a2a"/><circle cx="489" cy="104" r="22" fill="#4f7a4a"/><rect x="440" y="124" width="5" height="34" fill="#5a3a2a"/><circle cx="442" cy="118" r="15" fill="#5f8a55"/>
-<path d="M205 192 L211 126 C211 114 239 114 239 126 L245 192Z" fill="#8b6a3d"/><rect x="209" y="152" width="32" height="5" fill="#3a2214"/>
-<circle cx="225" cy="106" r="12" fill="#3a2214"/><circle cx="225" cy="107" r="8" fill="#c99a6b"/>
-<path d="M237 130 C252 122 262 116 270 110" stroke="#c99a6b" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="272" cy="108" r="4.5" fill="#c99a6b"/>
-<path d="M276 172 L278 126 C278 116 302 116 302 126 L304 172Z" fill="#f3f6fb"/>
-<circle cx="290" cy="110" r="9" fill="#c99a6b"/><path d="M280 110 C280 98 300 98 300 110 L300 116 C298 107 282 107 280 116Z" fill="#4a2c1a"/><path d="M283 113 C285 123 295 123 297 113 C293 116 287 116 283 113Z" fill="#4a2c1a"/>
-<ellipse cx="290" cy="140" rx="7" ry="4" fill="#c99a6b"/>
-<circle cx="290" cy="108" r="17" fill="none" stroke="#f6c453" stroke-width="2"/>
-<circle cx="290" cy="60" r="38" fill="url(#bgl)"/>
-<g transform="translate(290 58)"><path d="M-4 -2 C-18 -22 -34 -24 -46 -16 C-34 -14 -24 -6 -10 6Z" fill="#fff" stroke="#cfd8ea" stroke-width=".8"/><path d="M4 -2 C18 -22 34 -24 46 -16 C34 -14 24 -6 10 6Z" fill="#fff" stroke="#cfd8ea" stroke-width=".8"/><path d="M-5 -8 L0 -24 L5 -8Z" fill="#fff" stroke="#cfd8ea" stroke-width=".8"/><ellipse cx="0" cy="2" rx="9" ry="12" fill="#fff" stroke="#cfd8ea" stroke-width=".8"/><circle cx="0" cy="15" r="5" fill="#fff" stroke="#cfd8ea" stroke-width=".8"/><path d="M-2 19 L2 19 L0 25Z" fill="#e6a64a"/><circle cx="2" cy="14" r=".9" fill="#333"/></g>
-<rect x="0" y="166" width="560" height="54" fill="#3f6fa5"/><rect x="0" y="166" width="560" height="8" fill="#5b8cc0" opacity=".6"/>
-<g fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.6" stroke-linecap="round"><path d="M20 180 q15 -6 30 0 t30 0"/><path d="M200 186 q15 -6 30 0 t30 0 t30 0"/><path d="M330 178 q15 -6 30 0 t30 0"/><path d="M60 200 q15 -6 30 0 t30 0 t30 0"/><path d="M250 205 q15 -6 30 0 t30 0"/><path d="M440 196 q15 -6 30 0 t30 0"/><path d="M262 168 q28 7 56 0" stroke-opacity=".6"/></g>
-</svg>`;
-        function art(i) { return i === 24 ? ART_NATIVITY : i === 36 ? ART_BAPTISM : ""; }
-
-        /* ===== SHOOTING STARS: tap one to make a wish ===== */
-        function shoot() {
-            const s = document.createElement("div");
-            s.className = "sstar"; s.setAttribute("role", "button"); s.setAttribute("aria-label", "Shooting star: make a wish");
-            // random heading (mostly downward, sometimes level or slightly up), random length and speed
-            const ang = (-25 + Math.random() * 230) * Math.PI / 180, dist = 340 + Math.random() * 220;
-            const cx = innerWidth * (.15 + Math.random() * .7), cy = innerHeight * (.06 + Math.random() * .34);
-            const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist;
-            s.style.setProperty("--x", Math.round(cx - dx / 2 - 60) + "px"); s.style.setProperty("--y", Math.max(0, Math.round(cy - dy / 2 - 14)) + "px");
-            s.style.setProperty("--dx", Math.round(dx) + "px"); s.style.setProperty("--dy", Math.round(dy) + "px");
-            s.style.setProperty("--r", (ang * 180 / Math.PI).toFixed(1) + "deg"); s.style.setProperty("--t", (1.4 + Math.random() * 1.1).toFixed(2) + "s");
-            s.onclick = () => {
-                const r = s.getBoundingClientRect();
-                burst(r.left + r.width / 2, r.top + r.height / 2);
-                say(["Make a wish ✨", "Wished on a star 🌠", "Whatever you wished, God hears you 🙏"][Math.floor(Math.random() * 3)]);
-                s.remove();
-            };
-            s.addEventListener("animationend", () => s.remove());
-            document.body.append(s);
-        }
-        if (!matchMedia("(prefers-reduced-motion:reduce)").matches)
-            (function nextStar() { setTimeout(() => { if (!document.hidden) shoot(); nextStar(); }, 45000 + Math.random() * 75000); })();
-        document.getElementById("tStar").onclick = shoot;
-
-        /* ===== TEST PANEL: add ?test=1 to the URL to show it ===== */
-        if (q.has("test") || TEST.all || TEST.date) {
-            const ta = document.getElementById("tAll"), td = document.getElementById("tDate");
-            document.getElementById("tb").classList.add("on"); ta.checked = TEST.all; td.value = TEST.date;
-            ta.onchange = () => { TEST.all = ta.checked; refresh() };
-            td.onchange = () => { TEST.date = td.value; refresh() };
-            document.getElementById("tReset").onclick = () => { seen = {}; cache = {}; try { localStorage.removeItem("advent-" + Y); localStorage.removeItem("advent-media-" + Y) } catch (e) { } refresh() };
-        }
-
-        /* ===== THE PUP FOLLOWS THE DAY ===== */
-        // While a pop-up is open the real scene moves into it, so she sees what the pup did on that day.
-        const sceneEl = document.querySelector(".scene"), holder = document.createElement("div");
-        function pupIn(slot) {
-            if (!holder.parentNode) { holder.style.height = sceneEl.offsetHeight + "px"; sceneEl.before(holder); }
-            sceneEl.classList.add("in-pop"); slot.append(sceneEl);
-        }
-        dlg.addEventListener("close", () => { if (holder.parentNode) { holder.replaceWith(sceneEl); sceneEl.classList.remove("in-pop"); } });
-
-        /* ===== DOG OF THE DAY: a new spot and a new trick for every door =====
-                   Add ?dog=N to the URL (N = 1 to 37) to preview any day's trick.
-                   To add a trick: add an entry to ACTS below and put its name in ORDER. */
-        (function () {
-            const NS = "http://www.w3.org/2000/svg", PR = document.getElementById("props"), PF = document.getElementById("propsF"), D = document.getElementById("dog");
+</main>
+<dialog id="about">
+  <h3>About</h3>
+  <p>Every day the pup heads somewhere new, and every day has a little story. Tap today on the calendar to unlock it.</p>
+  <h4>The story</h4>
+  <p>It begins on Christmas Day, 2026, with introductions. Through 2027 the pup meets a new friend each week, and a rusty old key he dug up has a secret. Watch for clues at the end of some weeks.</p>
+  <h4>Visit again and again</h4>
+  <p>The sky and the pup’s activity change from morning to afternoon, evening and night. Days unlock at 5 am. Missed a day? Open it later and see what he was up to.</p>
+  <h4>Play</h4>
+  <p>Tap the pup to pet him. Tap anywhere else in his scene to play fetch. The background changes with each season, on the first day of spring, summer, fall and winter.</p>
+  <h4>Streaks</h4>
+  <p>🔥 Open today’s day on the day itself to grow your streak. 📖 A chapter is complete when you have opened all seven of its days, even late. Missing a day never takes anything away.</p>
+  <h4>Notes and notepad</h4>
+  <p>Add a note to any day, or leave a reminder on a locked one. The notepad at the end of the calendar holds titled notes and checklists. They are saved on this device only, so clearing browser data or switching phones will erase them.</p>
+  <h4>Daily wisdom</h4>
+  <p>The last card has a little pup wisdom and a Bible verse (King James Version) that change every day, with special verses for Christmas, Good Friday, Easter and Reformation Day.</p>
+  <h4>Tip</h4>
+  <p>On a phone, use Share, then “Add to Home Screen” to keep the pup one tap away.</p>
+  <p>🐾</p>
+  <form method="dialog"><button class="dev">Close</button></form>
+</dialog>
+<script>
+// ===== Settings you can edit =====
+const DEVOTION = "https://wels.app/devotion/dd/0000";
+// Places. d = scenery emoji, a = things the pup can do HERE (name or name:emoji). s = optional indoor sky.
+const BIO = [
+ {g:"#7fae5a",f:"#9cc27a",d:"🌳🌾🐄🌳🌾🏡",a:["fetch","chase:🐇","squirrel","roll","ride:🚲"]},
+ {g:"#7d8b7a",f:"#8d9aa6",d:"🏔️🌲🌲⛰️🌲🏔️",a:["stick","ride:🎈","roll","chase:🐐"]},
+ {g:"#4f8fb5",f:"#5f9a6a",d:"🌲🦆🌿🌲🦢🌲",a:["swim","ride:🛶","ride:⛵"]},
+ {g:"#8cc06b",f:"#a6d081",d:"🌼🌷🌻🌸🌼🌷",a:["chase:🦋","roll","tail","pose:🌼","stick"]},
+ {g:"#e8cf98",f:"#6fb7d6",d:"🌴🏖️⛱️🌴🐚🌊",a:["dig:🐚","fetch:🥏","chase:🦀","swim","pose:🏰"]},
+ {g:"#c46a43",f:"#d98a5e",d:"🌵🪨🌵🏜️🪨🌵",a:["dig:🦴","chase:🦎","howl","pose:⛺"]},
+ {g:"#eaf1f7",f:"#b9d0e6",d:"🧊🏔️🦭❄️🧊🐻‍❄️",a:["roll","sled","chase:🐇","pose:⛄"]},
+ {g:"#3d78a8",f:"#5a93be",d:"🌊🐋🌊🐟🌊🦈",a:["ride:⛵","ride:🏄","pose:🐬"]},
+ {g:"#5b5047",f:"#3e352f",d:"🪨💎🦇🪨🕯️🪨",s:["#1a1512","#2e2520"],a:["dig:💎","dig:🪙","pose:🔦","pose:🦇"]},
+ {g:"#4f7a4b",f:"#3f6b48",d:"🌲🌲🌳🌲🍄🌲",a:["squirrel","stick","pose:🍄","chase:🐿️"]},
+ {g:"#6fa95f",f:"#8a8f98",d:"🏙️🌳🏢🌳🚕🌳",a:["fetch:🥏","ride:🛹","chase:🐦","pose:🌭"]},
+ {g:"#5a5f6e",f:"#39406a",d:"🏙️🌃🏢🏙️🌆🏢",a:["pose:🍹","pose:🔭","tail"]},
+ {g:"#8fc468",f:"#a6d081",d:"🏡🌳🏠🌳🏡🚗",a:["fetch","chase:🐿️","pose:🍔","ride:🚲","dig:🦴"]},
+ {g:"#9fb86a",f:"#b9a27c",d:"⛪🏠🏪🌳🏠🏛️",a:["ride:🚲","pose:🍦","pose:🎺","roll"]},
+ {g:"#b79a74",f:"#d9c9a8",d:"🖼️🗿🖼️🏺🖼️🗿",s:["#efe4cf","#d9c9a8"],a:["pose:🦕","pose:🖼️","pose:🏺"]},
+ {g:"#dcb877",f:"#e9cf9b",d:"🌵🏜️🌵🪨🌵🐪",a:["dig:🪙","chase:🦎","pose:🌵"]},
+ {g:"#b9b9c4",f:"#7d7f94",d:"🌍🛰️⭐🌍🪨⭐",s:["#05060f","#141a3a"],a:["ride:🚀","bounce","stars"]},
+ {g:"#9bbf5e",f:"#b6cf7a",d:"🏚️🐄🌾🐓🌾🐖",a:["chase:🐑","ride:🚜","pose:🌽","roll"]}
+];
+const NIGHTA = ["stars","sleep","firefly","pose:🔥"];
+// Cat episodes: [item, comeback emoji, what the cat did, how the pup got even]
+const CAT = [
+ ["🥣","💦","knocked over his water bowl","He refilled it with the garden hose, aimed just a little toward the cat."],
+ ["🎾","🎾","stole his favorite tennis ball","He rolled out a dozen decoy balls. The cat is still looking for the real one."],
+ ["📦","🧸","hid in a box to ambush him","He squeaked a squeaky toy outside the box until the cat gave up."],
+ ["🍖","🎉","batted his treats off the counter","He caught every one in midair, then took a bow."],
+ ["🛏️","🥏","sat on his bed and refused to move","He started a game of fetch so fun that the cat got jealous and left."],
+ ["🪢","🛌","tangled his leash into a knot","He wove it into a hammock and took a nap in it."],
+ ["🐾","🕵️","tracked in muddy prints and blamed him","He pointed at the prints like a bird dog until everyone saw whose they were."],
+ ["🧻","🧻","unrolled the toilet paper everywhere","He turned it into a mummy costume, and the cat is wearing it."],
+ ["🏐","🏐","popped his beach ball","He blew up a bigger one with the cat’s face painted on it."],
+ ["🏰","🌊","knocked down his sandcastle","He rebuilt it with a moat. Cats do not like moats."],
+ ["🗿","🪶","posed as a statue to spook him","He dusted it with a feather duster until it sneezed."],
+ ["🍪","🦴","ate the last cookie","He had already swapped it for a dog biscuit."],
+ ["🪴","🌼","buried his bone in the flowerpot","He sniffed it out in four seconds and planted a daisy there instead."],
+ ["🪟","☀️","hogged the sunny window spot","He carried the cushion outside, where the sun was even better."],
+ ["🌙","🎵","yowled all night under his window","He played a harmonica lullaby until the cat fell asleep."],
+ ["🛶","💦","untied his kayak from the dock","He swam out, towed it back, and splashed the cat on the way in."],
+ ["🌲","🏆","threw pinecones at him from a tree","He caught them all and built a pinecone trophy."],
+ ["🖼️","🖼️","scribbled on his painting","He framed it and called it a collaboration, which annoyed the cat most."]
+];
+const PLACE=["in the rolling countryside","high in the mountains","at the lake","in a wildflower meadow","on the beach","in a red-rock canyon","up in the Arctic","out at sea","deep in a sparkly cave","in the pine forest","in the city park","on a city rooftop","in the suburbs","in small-town USA","at the museum","in the desert","on the moon","on the farm"];
+// Captions: act -> short phrase. The place is added after it.
+const ACTT={"fetch":"Fetching a ball","fetch:🥏":"Catching a frisbee","chase:🐇":"Chasing a rabbit","chase:🦋":"Chasing butterflies","chase:🐐":"Following a mountain goat","chase:🦀":"Chasing a crab","chase:🦎":"Chasing a lizard","chase:🐿️":"Chasing a squirrel","chase:🐦":"Chasing pigeons","chase:🐑":"Herding sheep","squirrel":"Treeing a squirrel","roll":"Rolling around","ride:🚲":"Riding a bike","ride:🎈":"Floating up in a hot-air balloon","ride:🛶":"Paddling a canoe","ride:⛵":"Sailing","ride:🏄":"Surfing","ride:🛹":"Skateboarding","ride:🚜":"Riding a tractor","ride:🚀":"Stowing away on a rocket","stick":"Carrying a stick he is very proud of","sled":"Sledding","swim":"Swimming laps","tail":"Chasing his tail","howl":"Howling at the sky","dig:🐚":"Digging up seashells","dig:🦴":"Digging for bones","dig:💎":"Digging for gems","dig:🪙":"Digging for gold","pose:🏰":"Building a sandcastle","pose:⛺":"Setting up camp","pose:⛄":"Admiring a snowman","pose:🐬":"Watching dolphins jump","pose:🔦":"Exploring with a flashlight","pose:🦇":"Making friends with a bat","pose:🍄":"Sniffing mushrooms","pose:🌭":"Begging for a hot dog","pose:🍹":"Sipping a mocktail","pose:🔭":"Looking through a telescope","pose:🍔":"Guarding the barbecue","pose:🍦":"Getting an ice cream","pose:🎺":"Listening to the parade band","pose:🦕":"Admiring dinosaur bones","pose:🖼️":"Studying a painting","pose:🏺":"Inspecting an ancient vase","pose:🌵":"Sniffing a cactus, carefully","pose:🌽":"Sniffing the cornfield","pose:🌼":"Sniffing the flowers","pose:🔥":"Warming up by a campfire","stars":"Stargazing","sleep":"Sleeping and dreaming","firefly":"Watching fireflies","bounce":"Bouncing in low gravity"};
+// Story: each week is a chapter in one place, with a friend and a lost item. Days 3 and 6 of a week are cat days.
+const FR=[["Pepper the pointer","🐕"],["Waddles the duck","🦆"],["Nutmeg the squirrel","🐿️"],["Bandit the raccoon","🦝"],["Pip the robin","🐦"],["Sheldon the turtle","🐢"],["Rusty the fox","🦊"],["Bruno the bear","🐻"],["Hazel the rabbit","🐇"],["Hootie the owl","🦉"],["Gus the frog","🐸"],["Billy the goat","🐐"]];
+const THINGS=["shiny red kite","mysterious treasure map","golden bone","tiny brass lantern","message in a bottle","wind-up music box","rainbow ball","lucky blue scarf","squeaky party hat"];
+const BEATS=[
+ "Today the pup is {P}, where he meets {F}. {F} looks worried: the {T} has gone missing!",
+ "The pup and {F} make a plan. His nose picks up a clue, and they set off together.",
+ "{F} and the pup are hunting for the {T} when the cat shows up and makes trouble.",
+ "Together they search every corner {P}. Each clue they find leads a little closer.",
+ "Almost there! The path gets tricky, but {F}'s quick thinking and the pup's nose find a way through.",
+ "The cat is back, and this time it wants the {T} for itself.",
+ "Found it! The {T} is back with {F}. Everyone celebrates, and {F} promises to visit again."
+];
+// ===== The story =====
+// Introductions, Dec 25-31 2026: [title, text, place number]
+const INTRO=[
+["Meet the pup","Merry Christmas! This is the pup, a black lab with a red collar, a wagging tail and a very busy nose. He has just arrived, and he is so glad you are here.",12],
+["The nose knows","The pup sniffs everything: mittens, mailboxes, one surprised snowman. His nose has a feeling that this will be a big year.",10],
+["The pup's favorite things","Sticks, puddles, belly rubs and anything that can be fetched. He is less fond of closed doors.",0],
+["A first friend","The pup meets Pepper the pointer, who points at everything interesting. They are friends before lunch.",3],
+["Trouble with whiskers","A certain cat watches from a stump. She borrows the pup's stick without asking. So it begins.",9],
+["Ready for anything","Pepper tells the pup there are more friends out there, one around nearly every bend.",2],
+["Something in the dirt","Digging by the old barn, the pup hits something hard: a rusty old key! What does it open? Nobody knows. Yet.",17]];
+// Key clues: chapter number -> text shown on that chapter's last day
+const CLUES={3:"A tiny paw print is stamped on the key.",8:"Hootie the owl has seen that paw print before, carved on an old oak.",12:"Spring rain washes off the rust: letters! They read HO.",18:"An old photo shows another black lab wearing this very key on his collar.",25:"More letters appear: HOM.",31:"The old dog was a traveler who buried a box before his last trip home.",39:"The whole word at last: HOME.",46:"A torn map shows an oak tree, a red door and an X."};
+const BIG_DAYS={357:["Christmas Eve: the red door","Every friend follows the map to an old oak by a red door. The pup sniffs, circles twice and starts to dig."],358:["Christmas: the key turns","Inside the box is a map of the old dog's adventures, a soft collar and a note: \"For the next good dog. Home is whoever waits for you.\" The pup brings it straight to you."],364:["One year of the pup","The key hangs on the pup's collar now. He looks at you, then at the door. Shall we go again?"]};
+const START=new Date(2026,11,25,12),END=new Date(2027,11,31,12);
+const dayNo=d=>Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2027,0,1))/864e5);
+const friendOf=w=>FR[w<11?w+1:w%4===0?0:(w*5+1)%11+1],thingOf=w=>THINGS[(w*3+(w/5|0))%THINGS.length];
+const storyOf=(n,w,dd,bi)=>{const list=m=>[...new Set([FR[0][1],...Array.from({length:m},(_,i)=>friendOf(i)[1])])].join(" ");
+ if(n<-7)return["Practice day","This day is only for testing. The story begins on December 25.",""];
+ if(n<0)return[INTRO[n+7][0],INTRO[n+7][1],n<-4?"":list(0)];
+ const F=friendOf(w)[0],T=thingOf(w),B=BIG_DAYS[n];
+ let t=B?B[1]:BEATS[dd].replace(/{F}/g,F).replace(/{T}/g,T).replace(/{P}/g,PLACE[bi]);
+ if(!B&&dd===6&&CLUES[w+1])t+=" 🗝️ Key clue: "+CLUES[w+1];
+ return[B?B[0]:"Chapter "+(w+1)+": "+F+" and the "+T,t,list(w+1)]};
+// ===== End of settings =====
+(function(){
+const NS = "http://www.w3.org/2000/svg", PR = document.getElementById("props"), PF = document.getElementById("propsF"), D = document.getElementById("dog");
             const sn = Math.sin, ab = Math.abs, cl = (v, a, b) => Math.min(b, Math.max(a, v)), lr = (a, b, t) => a + (b - a) * t, ez = t => t * t * (3 - 2 * t);
-            const s = y => Math.max(.15, .5 * (y - 150) / 142);            // depth: higher on the hill = farther = smaller
+            const s = y => Math.max(.3, .95 * (y - 150) / 142);            // depth: higher on the hill = farther = smaller
             const pl = (e, x, y, r, fx, m, gy, pv) => { fx = fx || 1; pv = pv || 0; const S = s(gy || y) * (m || 1); e.setAttribute("transform", "translate(" + x + " " + (y + pv * S) + ") rotate(" + ((r || 0) * fx) + ") scale(" + S * fx + " " + S + ") translate(0 " + (-pv) + ")") };
             const mk = (h, f) => { const g = document.createElementNS(NS, "g"); g.innerHTML = h; (f ? PF : PR).appendChild(g); return g };
             const BALL = '<circle r="6" fill="#d8392f"/><path d="M-5 -2 Q0 2 5 -2" stroke="#fff" fill="none" stroke-width="1.3"/>';
@@ -1675,14 +345,14 @@ DEPLOYING
 
             const ACTS = {
                 fetch: c => {
-                    const b = mk(BALL, 1), X = c.x, Y = c.y, F = c.f, S = s(Y), R = 340 * S * F, mx = (x, fx) => [x + fx * 46 * S, Y - 56 * S];
+                    const b = mk(c.p || BALL, 1), X = c.x, Y = c.y, F = c.f, S = s(Y), R = 340 * S * F, mx = (x, fx) => [x + fx * 46 * S, Y - 56 * S];
                     return t => {
                         const p = (t % 8) / 8; let x = X, fx = F, bx, by, hop = 0;
                         if (p < .12) [bx, by] = mx(X, F);
                         else if (p < .45) { const u = (p - .12) / .33; bx = lr(X + F * 46 * S, X + R, u); by = lr(Y - 56 * S, Y - 6 * S, u) - 90 * S * 4 * u * (1 - u) }
                         else if (p < .52) { bx = X + R; by = Y - 6 * S; x = X + R }
-                        else if (p < .55) { x = X + R;[bx, by] = mx(x, F) }
-                        else if (p < .88) { const u = (p - .55) / .33; fx = -F; x = lr(X + R, X, ez(u));[bx, by] = mx(x, fx); hop = -ab(sn(t * 14)) * 6 * S }
+                        else if (p < .55) { x = X + R; [bx, by] = mx(x, F) }
+                        else if (p < .88) { const u = (p - .55) / .33; fx = -F; x = lr(X + R, X, ez(u)); [bx, by] = mx(x, fx); hop = -ab(sn(t * 14)) * 6 * S }
                         else { fx = -F;[bx, by] = mx(X, fx) }
                         if (p > .15 && p < .45) { x = lr(X, X + R, ez(cl((p - .15) / .3, 0, 1))); hop = -ab(sn(t * 14)) * 6 * S }
                         pl(D, x, Y + hop, 0, fx, 1, Y); pl(b, bx, by, 0, 1, 1, Y);
@@ -1691,62 +361,48 @@ DEPLOYING
                 squirrel: c => {
                     const X = c.x, Y = c.y, F = c.f, S = s(Y), tr = mk('<g>' + TREE + '<g class="sq"><ellipse rx="6" ry="4" fill="#8a4b25"/><circle cx="5" cy="-3" r="3" fill="#8a4b25"/><path d="M-5 0 C-14 -4 -12 -16 -6 -14" stroke="#8a4b25" fill="none" stroke-width="3" stroke-linecap="round"/></g></g>'), sq = tr.querySelector(".sq");
                     pl(tr, X + F * 140 * S, Y, 0, 1, 1.5, Y);
-                    return t => {
-                        sq.setAttribute("transform", "translate(" + (12 + 6 * sn(t * .7)) + " " + (-58 + 22 * sn(t * 1.1)) + ")");
-                        const j = ab(sn(t * 4.5)); pl(D, X, Y - j * 14 * S, -14 * j, F, 1, Y)
-                    };
+                    return t => { sq.setAttribute("transform", "translate(" + (12 + 6 * sn(t * .7)) + " " + (-58 + 22 * sn(t * 1.1)) + ")");
+                        const j = ab(sn(t * 4.5)); pl(D, X, Y - j * 14 * S, -14 * j, F, 1, Y) };
                 },
                 firefly: c => {
                     const X = c.x, Y = c.y, F = c.f, S = s(Y), fl = [...Array(7)].map(() => mk('<circle r="9" fill="url(#glow)"/><circle r="1.8" fill="#fff7c0"/>', 1));
-                    return t => {
-                        const p = (t % 4) / 4, j = p < .3 ? sn(p / .3 * Math.PI) : 0;
+                    return t => { const p = (t % 4) / 4, j = p < .3 ? sn(p / .3 * Math.PI) : 0;
                         pl(D, X, Y - j * 30 * S, -20 * j, F, 1, Y);
-                        fl.forEach((g, k) => { pl(g, X + F * (50 + k * 22) * S + 30 * S * sn(t * .6 + k * 1.7), Y - (60 + k * 17 % 60) * S - 14 * S * sn(t * .9 + k), 0, 1, 1.4, Y); g.style.opacity = .45 + .55 * sn(t * 2 + k) ** 2 })
-                    };
+                        fl.forEach((g, k) => { pl(g, X + F * (50 + k * 22) * S + 30 * S * sn(t * .6 + k * 1.7), Y - (60 + k * 17 % 60) * S - 14 * S * sn(t * .9 + k), 0, 1, 1.4, Y); g.style.opacity = .45 + .55 * sn(t * 2 + k) ** 2 }) };
                 },
                 snowman: c => {
                     const X = c.x, Y = c.y, F = c.f, S = s(Y), HX = X + F * 250 * S, SX = HX + F * 90 * S,
                         sm = mk('<circle cy="-14" r="14" fill="#f3f6fb"/><circle cy="-36" r="10.5" fill="#f3f6fb"/><circle cy="-53" r="7.5" fill="#f3f6fb"/><polygon points="0,-54 13,-51 0,-49" fill="#e8892f"/><circle cx="-3" cy="-56" r="1.2" fill="#14151b"/><circle cx="3" cy="-56" r="1.2" fill="#14151b"/>'), hat = mk(HAT, 1);
                     pl(sm, SX, Y, 0, F, 1.2, Y);
-                    return t => {
-                        const p = (t % 10) / 10, mouth = x => [x + F * 46 * S, Y - 56 * S], head = [SX, Y - 62 * S * 1.2]; let x = X, hx, hy, j = 0, fx = F;
-                        if (p < .25) { x = lr(X, HX - F * 46 * S, ez(p / .25)); j = -ab(sn(t * 12)) * 5 * S;[hx, hy] = [HX, Y - 2 * S] }
+                    return t => { const p = (t % 10) / 10, mouth = x => [x + F * 46 * S, Y - 56 * S], head = [SX, Y - 62 * S * 1.2]; let x = X, hx, hy, j = 0, fx = F;
+                        if (p < .25) { x = lr(X, HX - F * 46 * S, ez(p / .25)); j = -ab(sn(t * 12)) * 5 * S; [hx, hy] = [HX, Y - 2 * S] }
                         else if (p < .33) { x = HX - F * 46 * S;[hx, hy] = [HX, Y - 2 * S] }
                         else if (p < .6) { x = lr(HX - F * 46 * S, SX - F * 90 * S, ez((p - .33) / .27)); j = -ab(sn(t * 12)) * 5 * S;[hx, hy] = mouth(x) }
                         else if (p < .72) { const u = (p - .6) / .12; x = SX - F * 90 * S; j = -sn(u * Math.PI) * 24 * S; const m = mouth(x); hx = lr(m[0], head[0], u); hy = lr(m[1], head[1], u) - 30 * S * 4 * u * (1 - u) }
                         else { x = SX - F * 90 * S;[hx, hy] = head }
-                        pl(D, x, Y + j, p > .72 ? -6 : 0, fx, 1, Y); pl(hat, hx, hy, 0, 1, 1.2, Y)
-                    };
+                        pl(D, x, Y + j, p > .72 ? -6 : 0, fx, 1, Y); pl(hat, hx, hy, 0, 1, 1.2, Y) };
                 },
                 roll: c => {
                     const X = c.x, Y = c.y, F = c.f, S = s(Y), pf = [...Array(4)].map(() => mk(PUFF, 1));
-                    return t => {
-                        const p = (t % 6) / 6, u = cl((p - .2) / .5, 0, 1), r = 360 * ez(u) * (u < 1 ? 1 : 0), x = X + F * 70 * S * ez(u);
-                        pl(D, x, Y, r, F, 1, Y, -24); pf.forEach((g, k) => { const q = (t * 1.3 + k / 4) % 1, on = p > .2 && p < .7; pl(g, x + (k - 1.5) * 18 * S, Y - (8 + q * 30) * S, 0, 1, 1, Y); g.style.opacity = on ? 1 - q : 0 })
-                    };
+                    return t => { const p = (t % 6) / 6, u = cl((p - .2) / .5, 0, 1), r = 360 * ez(u) * (u < 1 ? 1 : 0), x = X + F * 70 * S * ez(u);
+                        pl(D, x, Y, r, F, 1, Y, -24); pf.forEach((g, k) => { const q = (t * 1.3 + k / 4) % 1, on = p > .2 && p < .7; pl(g, x + (k - 1.5) * 18 * S, Y - (8 + q * 30) * S, 0, 1, 1, Y); g.style.opacity = on ? 1 - q : 0 }) };
                 },
                 dig: c => {
-                    const X = c.x, Y = c.y, F = c.f, S = s(Y), mound = mk('<ellipse rx="26" ry="9" fill="#e9eef8"/>'), bone = mk(BONE, 1), pf = [...Array(5)].map(() => mk('<circle r="3.5" fill="#f3f6fb"/>', 1));
-                    return t => {
-                        const p = (t % 6) / 6, d = ab(sn(t * 9)); pl(D, X, Y, 16 + 7 * d, F, 1, Y);
+                    const X = c.x, Y = c.y, F = c.f, S = s(Y), mound = mk('<ellipse rx="26" ry="9" fill="#e9eef8"/>'), bone = mk(c.p || BONE, 1), pf = [...Array(5)].map(() => mk('<circle r="3.5" fill="#f3f6fb"/>', 1));
+                    return t => { const p = (t % 6) / 6, d = ab(sn(t * 9)); pl(D, X, Y, 16 + 7 * d, F, 1, Y);
                         pl(mound, X - F * 62 * S, Y, 0, 1, .4 + p * 1.1, Y);
                         pf.forEach((g, k) => { const q = (t * 2.2 + k / 5) % 1; pl(g, X + F * (34 - q * 90) * S, Y - (6 + 130 * q * (1 - q)) * S, 0, 1, 1, Y); g.style.opacity = p < .85 ? 1 - q : 0 });
-                        const up = cl((p - .65) / .3, 0, 1); pl(bone, X + F * 48 * S, Y - 2 * S - up * 16 * S, 0, 1, 1, Y); bone.style.opacity = up > 0 ? 1 : 0
-                    };
+                        const up = cl((p - .65) / .3, 0, 1); pl(bone, X + F * 48 * S, Y - 2 * S - up * 16 * S, 0, 1, 1, Y); bone.style.opacity = up > 0 ? 1 : 0 };
                 },
                 tail: c => {
                     const X = c.x, Y = c.y, F = c.f, S = s(Y), st = mk('<text font-size="22" text-anchor="middle">💫</text>', 1);
-                    return t => {
-                        const p = (t % 6) / 6, sp = p < .65; const fx = sp ? Math.cos(t * 8) * F : F;
-                        pl(D, X, Y - (sp ? ab(sn(t * 8)) * 6 * S : 0), sp ? 0 : 8 * sn(t * 5), Math.abs(fx) < .12 ? .12 * F : fx, 1, Y); pl(st, X + F * 30 * S, Y - 95 * S, 0, 1, 1.4, Y); st.style.opacity = p > .7 ? 1 : 0
-                    };
+                    return t => { const p = (t % 6) / 6, sp = p < .65; const fx = sp ? Math.cos(t * 8) * F : F;
+                        pl(D, X, Y - (sp ? ab(sn(t * 8)) * 6 * S : 0), sp ? 0 : 8 * sn(t * 5), Math.abs(fx) < .12 ? .12 * F : fx, 1, Y); pl(st, X + F * 30 * S, Y - 95 * S, 0, 1, 1.4, Y); st.style.opacity = p > .7 ? 1 : 0 };
                 },
                 howl: c => {
                     const X = c.x, Y = c.y, F = c.f, S = s(Y), moon = mk('<circle cx="' + (X + F * 150 * S) + '" cy="58" r="26" fill="#f3f6fb" opacity=".92"/><circle cx="' + (X + F * 150 * S + 8) + '" cy="52" r="20" fill="#e3e9f5"/>'), rg = [0, 1, 2].map(() => mk('<circle r="10" fill="none" stroke="#f3f6fb" stroke-width="2"/>', 1));
-                    return t => {
-                        const r = -32 - 5 * sn(t * 1.5); pl(D, X, Y, r, F, 1, Y);
-                        rg.forEach((g, k) => { const q = (t * .5 + k / 3) % 1; pl(g, X + F * 13 * S, Y - 75 * S, 0, 1, .3 + q * 2.2, Y); g.style.opacity = (1 - q) * .8 })
-                    };
+                    return t => { const r = -32 - 5 * sn(t * 1.5); pl(D, X, Y, r, F, 1, Y);
+                        rg.forEach((g, k) => { const q = (t * .5 + k / 3) % 1; pl(g, X + F * 13 * S, Y - 75 * S, 0, 1, .3 + q * 2.2, Y); g.style.opacity = (1 - q) * .8 }) };
                 },
                 sled: trek({ prop: SLED, lift: 12, calm: 1, rot: -4 }),
                 logs: trek({ prop: XTREE, ox: -135, front: 0 }),
@@ -1754,45 +410,186 @@ DEPLOYING
                 stick: trek({ prop: STICK, ox: 44, oy: -56, front: 1 }),
                 home: c => trek({ fixed: { f: 1, x0: 600, x1: 872, y0: 286, y1: 228 } })(c)
             };
-            const ORDER = ["fetch", "squirrel", "sled", "firefly", "logs", "snowman", "roll", "rabbit", "dig", "tail", "howl", "stick", "home"];
-            const SP = [[330, 284], [700, 244], [480, 248], [900, 282], [300, 250], [620, 214], [560, 286], [1000, 246], [420, 222], [760, 284], [940, 246]];
-
-            let cur = -1, raf = 0;
-            const todayIdx = () => { const p = new URLSearchParams(location.search).get("dog"); if (p !== null) return cl((+p || 1) - 1, 0, 36); return cl(Math.round((day0(now()) - day0(dateOf(0))) / 864e5), 0, 36) };
-            const chip = document.getElementById("backToday");
-            chip.onclick = () => window.dogDay();
-            // dogDay(i) shows what the pup did on building i (0 to 36); with no argument it shows today's action
-            window.dogDay = function (day) {
-                const i = day === undefined ? todayIdx() : cl(day, 0, 36);
-                chip.hidden = (i === todayIdx()); chip.textContent = "Showing " + short(dateOf(i)) + " \u00b7 back to today";
-                if (i === cur) return; cur = i; cancelAnimationFrame(raf);
-                PR.innerHTML = PF.innerHTML = ""; PR.style.opacity = PF.style.opacity = D.style.opacity = 1;
-                const sp = SP[(i * 7 + 2) % SP.length], f = sp[0] < 420 ? 1 : sp[0] > 780 ? -1 : (i % 2 ? 1 : -1);
-                const name = i === 24 ? "home" : i === 36 ? "howl" : ORDER[i % ORDER.length];
-                const tick = ACTS[name]({ x: sp[0], y: sp[1], f: f, i: i });
-                const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
-                if (still) { tick(2.4); return }
-                const t0 = performance.now(); const loop = () => { tick((performance.now() - t0) / 1000); raf = requestAnimationFrame(loop) }; loop();
-            };
-            dogDay();
-        })();
-
-        /* ===== SNOW ===== */
-        (function () {
-            if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-            const c = document.getElementById("snow"), x = c.getContext("2d"); let w, h, f = [];
-            const size = () => { w = c.width = innerWidth; h = c.height = innerHeight }; size(); addEventListener("resize", size);
-            for (let i = 0; i < 70; i++)f.push({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.2 + .6, s: Math.random() * .8 + .3, d: Math.random() * 6 });
-            (function loop() {
-                x.clearRect(0, 0, w, h); x.fillStyle = "rgba(255,255,255,.8)";
-                f.forEach(p => {
-                    p.y += p.s; p.d += .01; p.x += Math.sin(p.d) * .4; if (p.y > h) { p.y = -4; p.x = Math.random() * w }
-                    x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill()
-                });
-                requestAnimationFrame(loop);
-            })();
-        })();
-    </script>
+            const EM=(e,z)=>'<text font-size="'+(z||30)+'" text-anchor="middle">'+e+'</text>';
+const BIG="🦕🖼️⛺🏰⛄🏺", CG=document.getElementById("cg");
+// ride table: [water, bob, size, propOffsetY, dogLift, flip]
+const RIDE={"🚲":[0,1.5,2.4,0,8,-1],"🛹":[0,0,2,0,4,-1],"🚜":[0,1,3.6,0,22,-1],"🛶":[1,3,3.8,8,6,1],"⛵":[1,2,4.8,4,28,1],"🏄":[1,4,2.6,6,4,1],"🎈":[0,0,5,-80,0,1],"🚀":[0,0,3.6,16,-6,1]};
+Object.assign(ACTS,{
+ chase:c=>trek({prop:EM(c.p,26),ox:150,oy:c.p==="🦋"?-40:-2,hopProp:1,pm:1.2,calm:1})(c),
+ ride:c=>{const R=RIDE[c.p]||RIDE["🚲"],F=c.f,P=mk(EM(c.p),R[0]);
+  return t=>{const u=(t%9)/9,op=Math.min(1,u/.08,(1-u)/.08);let X,Y;
+   if(c.p==="🚀"){X=600;Y=282-ez(u)*300}else if(c.p==="🎈"){X=lr(330,670,u);Y=285-ez(u)*160}
+   else{X=F>0?lr(250,950,u):lr(950,250,u);Y=R[0]?266:280}
+   const w=R[0]?sn(t*2.2)*R[1]:-ab(sn(t*9))*R[1];D.style.opacity=P.style.opacity=op;
+   pl(D,X,Y+w-R[4],R[0]?4*sn(t*4):0,F,1,270);pl(P,X,Y+w+R[3],R[0]?3*sn(t*2.2):0,F*R[5],R[2],270)}},
+ swim:c=>{const pond=mk('<ellipse rx="230" ry="30" fill="#3f8cc0"/><ellipse rx="190" ry="20" fill="#6db4dc" opacity=".6"/>',0),cov=mk('<ellipse rx="50" ry="13" fill="#58a9d8" opacity=".92"/>',1);
+  pl(pond,600,272,0,1,1,270);
+  return t=>{const X=600+sn(t*.5)*150,F=Math.cos(t*.5)>0?1:-1;pl(D,X,266+sn(t*4)*2,-6,F,1,270);pl(cov,X,268+sn(t*4),0,1,1,270)}},
+ pose:c=>{const X=c.x,Y=c.y,F=c.f,S=s(Y),e=c.p,P=mk(EM(e),1),hi={"🔭":-38,"🍹":-16}[e]||0,dx=e==="🔭"?58:80,m=BIG.includes(e)?3.6:2.4;
+  return t=>{let rot=2*sn(t*.7),py=Y+hi*S,pr=0,pm=m;
+   if(e==="🎺"){rot=4*sn(t*2.6);pr=rot}else if(e==="🔥")pm=m*(1+.1*sn(t*9));
+   else if(e==="🐬"){py=Y-ab(sn(t*1.1))*32*S;pr=20*sn(t*1.1)}else if(e==="🏰")rot=5*sn(t*1.6);else if(e==="🔭")rot=0;
+   pl(D,X,Y,rot,F,1,Y);pl(P,X+F*dx*S,py,pr,1,pm,Y)}},
+ sleep:c=>{const X=c.x,Y=c.y,F=c.f,S=s(Y),z=[0,1,2].map(()=>mk(EM("💤",20),1));
+  return t=>{D.setAttribute("transform","translate("+X+" "+Y+") scale("+S*F+" "+S*(.58+.025*sn(t*1.6))+")");
+   z.forEach((g,k)=>{const q=(t*.35+k/3)%1;pl(g,X+F*(40+q*30)*S,Y-(50+q*70)*S,0,1,1.3,Y);g.style.opacity=1-q})}},
+ stars:c=>{const h=ACTS.howl(c),st=mk(EM("🌠",28),1);
+  return t=>{h(t);const p=(t%5)/5;pl(st,300+p*520,20+p*90,0,1,1.4,270);st.style.opacity=p<.6?1:0}},
+ bounce:c=>{const X=c.x,Y=c.y,F=c.f,S=s(Y);return t=>{const j=ab(sn(t*1.7));pl(D,X+F*60*sn(t*.85)*S,Y-j*95*S,30*sn(t*1.7),F,1,Y)}}
+});
+const mkC=h=>{const g=document.createElementNS(NS,"g");g.innerHTML=h;CG.appendChild(g);return g};
+function catAct(C,sl){const it=mkC(EM(C[0],26)),ct=mkC(EM("🐈",34)),fx=mkC(EM(C[1],24));
+ it.style.opacity=sl<2?1:0;fx.style.opacity=sl<2?0:1;
+ return t=>{const u=(t%6)/6;
+  if(sl<2){const fall=ez(cl((u-.45)/.15,0,1));
+   pl(it,850-fall*30,272+fall*10,fall*80+8*sn(t*6)*(1-fall),1,1.2,270);pl(ct,925,268-ab(sn(t*3))*5,0,1,1.6,270)}
+  else{const a=Math.abs(2*u-1),X=lr(780,960,ez(a)),dir=Math.cos(u*Math.PI*2)>0?-1:1;
+   pl(ct,X,268-ab(sn(t*9))*8,0,dir,1.6,270);pl(fx,X,222-ab(sn(t*5))*8,0,1,1.4,270)}}}
+const SP=[[380,284],[600,262],[450,244],[700,282],[400,250],[560,228],[520,286],[640,246],[470,224]];
+const SKY=[["#ffd6a8","#9fd3ef"],["#5aaee3","#cdeaf8"],["#3b3f7a","#f29e6d"],["#0d1333","#26356b"]],ORB=["🌤️","☀️","🌅","🌙"];
+const EMO=/\p{Extended_Pictographic}(\u200d\p{Extended_Pictographic}|\ufe0f)*/gu;
+let raf=0;
+window.drawPup=function(d,y,sl){cancelAnimationFrame(raf);PR.innerHTML=PF.innerHTML=CG.innerHTML="";PR.style.opacity=PF.style.opacity=D.style.opacity=1;
+ const n=d,a=n<-7?n+371:n+7,w=Math.max(n,0)/7|0,dd=n<0?(n===-3?2:0):n%7,bi=n<-7?a%BIO.length:n<0?INTRO[n+7][2]:(w*7+y)%BIO.length,B=BIO[bi],k=a/BIO.length|0,night=sl===3,sk=B.s||SKY[sl];
+ const act=night?NIGHTA[(a+k)%4]:B.a[(a*3+sl+k)%B.a.length],[nm,p]=act.split(":"),sp=SP[(a*7+sl*3)%SP.length];
+ let h='<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+sk[0]+'"/><stop offset="1" stop-color="'+sk[1]+'"/></linearGradient></defs><rect x="-400" y="-100" width="1800" height="400" fill="url(#sg)"/>';
+ if(!B.s)h+=night?[...Array(22)].map((_,i)=>'<circle cx="'+(230+i*97%740)+'" cy="'+(10+i*53%110)+'" r="'+(1+i%2*.6)+'" fill="#fff"/>').join(""):'<text x="880" y="70" font-size="46" text-anchor="middle">'+ORB[sl]+'</text>';
+ h+='<path d="M-400 205Q-100 120 200 170T700 155T1400 170V215H-400Z" fill="'+B.f+'"/>';
+ 
+ h+='<path d="M-400 210Q300 185 600 205T1400 195V400H-400Z" fill="'+B.g+'"/>';
+ [...B.d.matchAll(EMO)].forEach((m,i)=>h+='<text x="'+(250+i*118)+'" y="'+(216+i%2*6)+'" font-size="'+(40+i%3*6)+'" text-anchor="middle">'+m[0]+'</text>');
+ document.getElementById("bg").innerHTML=h;document.getElementById("shade").setAttribute("opacity",night?.38:sl===2?.12:0);
+ const tick=(ACTS[nm]||ACTS.tail)({x:sp[0],y:sp[1],f:sp[0]<540?1:-1,i:a,p:p}),C=dd===2||dd===5?CAT[(w*2+(dd===5?1:0))%CAT.length]:null,ct=C?catAct(C,sl):null;
+ window.cap="The pup is "+(ACTT[act]||ACTT[nm]||"Having a wonderful time").replace(/^./,c=>c.toLowerCase())+" "+PLACE[bi]+".";document.getElementById("scene").setAttribute("aria-label","The pup: "+act.replace(":"," "));
+ const F=friendOf(w),fe=mkC(EM(F[1],30));window.story=storyOf(n,w,dd,bi);fe.style.display=n<-4?"none":"";const TL=document.getElementById("tl"),cel=n>=0&&dd===6;let pv,pt=0,moved=0,nextWag=8+Math.random()*6;const svg=D.ownerSVGElement;svg.querySelector("#fx")?.remove();const NSS="http://www.w3.org/2000/svg",fx=svg.appendChild(document.createElementNS(NSS,"g"));fx.id="fx";
+const ITEMS=["🎾","🥎","🏐","🥏","🦴","🧸","🧦","🏈","🥾","🍩","🪵","🍕"],item=ITEMS[Math.random()*ITEMS.length|0];
+const em=(c,sz)=>{const e=fx.appendChild(document.createElementNS(NSS,"text"));e.textContent=c;e.setAttribute("font-size",sz);e.setAttribute("text-anchor","middle");return e};
+const at=(e,x,y)=>{e.setAttribute("x",x);e.setAttribute("y",y)};let P=null,clock=2.4;
+const dog=()=>{const v=D.getAttribute("transform")||"",m=v.match(/translate\(([-\d.]+) ([-\d.]+)/),k=v.match(/scale\(([-\d.]+) ([-\d.]+)/);return{x:m?+m[1]:500,y:m?+m[2]:260,S:k?Math.abs(+k[2]):.8,f:k&&+k[1]<0?-1:1}};
+const put=(x,y,f,S)=>D.setAttribute("transform","translate("+x+" "+y+") scale("+S*f+" "+S+")");
+const play=t=>{const q=t-P.t0,o=P.o;
+ if(P.pet){put(o.x,o.y-20*Math.abs(Math.sin(Math.min(q,1.2)*5.24)),o.f,o.S);P.e.forEach((h,i)=>{at(h,o.x-30+i*30,o.y-55-q*40-i%2*12);h.setAttribute("opacity",Math.max(0,1-q/1.5))});if(q>1.5)end();return}
+ const f=P.bx>o.x?1:-1,u=c=>Math.min(1,Math.max(0,c)),go=u((q-.4)/1),ret=u((q-1.7)/1.2),x=o.x+(P.bx-o.x)*(go-ret),y=o.y+(P.by-o.y)*(go-ret),run=(go>0&&go<1)||(ret>0&&ret<1),face=q<1.55?f:-f;
+ put(x,y-(run?Math.abs(Math.sin(q*16))*9:0),face,o.S);
+ if(q<.6){const k=q/.6;at(P.e[0],o.x+(P.bx-o.x)*k,o.y-30+(P.by-o.y+30)*k-Math.sin(k*Math.PI)*90)}else if(q<1.45)at(P.e[0],P.bx,P.by);else at(P.e[0],x+face*55*o.S,y-29*o.S);
+ if(q>2.9){end();say("Good fetch! "+item)}};
+const end=()=>{fx.textContent="";P=null};
+const start=(pet,bx,by)=>{if(P)return;if(matchMedia("(prefers-reduced-motion:reduce)").matches){say(pet?"Woof! ❤️":"Woof! "+item);return}
+ P={pet,t0:clock,o:dog(),bx,by,e:pet?[em("❤️",26),em("❤️",34),em("❤️",26)]:[em(item,24)]};if(pet)say("Woof! 🐾")};
+svg.onclick=ev=>{const r=D.getBoundingClientRect(),p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse()),pad=14;
+ const onDog=ev.clientX>r.left-pad&&ev.clientX<r.right+pad&&ev.clientY>r.top-pad&&ev.clientY<r.bottom+pad;
+ start(onDog,Math.max(290,Math.min(910,p.x)),Math.max(225,Math.min(280,p.y)))};
+$("scene").tabIndex=0;$("scene").onkeydown=ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();start(true)}};
+const run=t=>{clock=t;tick(t);ct&&ct(t);if(P)play(t);{const v=D.getAttribute("transform")||"";if(v&&!v.endsWith(" scale(1.3)"))D.setAttribute("transform",v+" scale(1.3)")}{const m=(D.getAttribute("transform")||"").match(/-?[\d.]+/g)||[],v=[+m[0]||0,+m[1]||0,/rotate/.test(D.getAttribute("transform"))?+m[2]||0:0],dt=t-pt;
+if(pv&&dt>0&&(Math.abs(v[0]-pv[0])+Math.abs(v[1]-pv[1])+Math.abs(v[2]-pv[2]))/dt>12)moved=t;pv=v;pt=t;
+const happy=cel||t<2.5,still=!happy&&t-moved>.6;let a=0;
+if(still){if(t>nextWag+.9)nextWag=t+12+Math.random()*8;const q=t-nextWag;if(q>0)a=14*sn(q*14)*sn(q/.9*Math.PI)}
+else{const q=t%(happy?1.6:4);if(q<.8)a=24*sn(t*26)*(1-q/.8)}if(P)a=28*sn(t*22);TL.setAttribute("transform","rotate("+a+" -30 -9)")}pl(fe,290,272-ab(sn(t*(cel?6:2)))*(cel?14:4),0,1,1.5,270)};
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches){run(2.4);return C}
+ const t0=performance.now(),loop=()=>{run((performance.now()-t0)/1000);raf=requestAnimationFrame(loop)};loop();return C};
+window.stopPup=()=>cancelAnimationFrame(raf);
+})();
+const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search),TEST=Q.has("test");
+const slotOf=h=>h>=5&&h<11?0:h>=11&&h<17?1:h>=17&&h<21?2:3;
+const doy=d=>Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(d.getFullYear(),0,1))/864e5);
+const realNow=()=>{const n=new Date();if(n.getHours()<5)n.setDate(n.getDate()-1);n.setHours(12,0,0,0);return n};
+let view,slot,live=true;
+function setNow(){const qd=Q.get("date");view=qd?new Date(qd+"T12:00"):realNow();slot=Q.has("slot")?+Q.get("slot"):slotOf(new Date().getHours());live=!qd;draw()}
+function draw(){theme(view);if($("note").value!==(notes[key(view)]||"")||$("note").dataset.k!==key(view)){$("note").value=notes[key(view)]||"";$("note").dataset.k=key(view);$("noteMsg").textContent=""}const d=dayNo(view),C=drawPup(d,view.getFullYear(),slot);
+ $("when").textContent=view.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+ $("cap").textContent=window.cap;const S=window.story;$("story").innerHTML="<h3>"+S[0]+"</h3><p>"+S[1]+"</p>"+(S[2]?"<p class=\"fr\">Friends so far: "+S[2]+"</p>":"");$("catbox").hidden=!C;if(C)$("catbox").innerHTML="<p>😼 The cat "+C[2]+".</p><p>"+(slot>=2||!live?"🐾 "+C[3]:"Check back this evening to see how he gets even.")+"</p>";
+ const nx=new Date(view);nx.setDate(nx.getDate()+1);$("next").disabled=nx>END||locked(nx);$("prev").disabled=dayNo(view)<=dayNo(first())}
+const key=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+let seen=[];try{seen=JSON.parse(localStorage.getItem("pupOpened"))||[]}catch(e){}
+const FIRST=new Date(2026,11,1,12),anyDay=()=>TEST&&!$("tLock").checked,first=()=>anyDay()?FIRST:START;
+const locked=d=>(!TEST||$("tLock").checked)&&d>realNow();
+function mark(d){if(!seen.includes(key(d))){seen.push(key(d));if(!TEST)try{localStorage.setItem("pupOpened",JSON.stringify(seen))}catch(e){}}}
+function say(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>t.hidden=true,2400)}
+let builtFor;
+const SEASON=d=>{const x=(d.getMonth()+1)*100+d.getDate();return x>=320&&x<621?"spring":x>=621&&x<923?"summer":x>=923&&x<1221?"autumn":"winter"};
+function theme(d){const k=SEASON(d);if(document.body.dataset.s===k)return;document.body.dataset.s=k;ambient(k)}
+// Moving background: [symbols, how many, slowest seconds, extra seconds]
+const AIR={winter:[["❄"],22,11,9],autumn:[["🍂","🍁"],12,12,9],spring:[["🌸","🌼","🌷"],14,7,6],summer:[[""],18,6,6]};
+function ambient(k){const box=$("air"),[sym,n,base,extra]=AIR[k],r=Math.random;box.className=k;box.innerHTML="";
+ for(let i=0;i<n;i++){const e=document.createElement("i"),t=base+r()*extra;e.textContent=sym[i%sym.length];
+  e.style.cssText="left:"+r()*96+"%;top:"+r()*94+"%;font-size:"+(14+r()*12)+"px;animation-duration:"+t+"s;animation-delay:-"+r()*t+"s;--x:"+(r()*120-60)+"px;--y:"+(r()*90-45)+"px";
+  box.appendChild(e)}}
+function build(){const now=realNow(),c=$("cal");c.innerHTML="";builtFor=key(now);theme(now);
+ for(let x=0;x<13;x++){const f=new Date(2026,11+x,1),y=f.getFullYear(),mo=f.getMonth(),sec=document.createElement("section");sec.className="month";sec.id="m"+x;
+  const name=f.toLocaleDateString("en-US",{month:"long"});
+  sec.innerHTML="<h2>"+name+" "+y+"</h2><div class=\"grid\">"+[..."SMTWTFS"].map(v=>"<b>"+v+"</b>").join("")+"<span></span>".repeat(f.getDay())+"</div>";
+  for(let i=1;i<=new Date(y,mo+1,0).getDate();i++){const d=new Date(y,mo,i,12),b=document.createElement("button"),off=d<first(),lk=!off&&locked(d);
+   b.className="day"+(off?" off":lk?" lock":"")+(key(d)===builtFor?" today":"")+(!off&&!lk&&seen.includes(key(d))?" seen":"");b.disabled=off;
+   b.textContent=i;if(!off&&notes[key(d)])b.classList.add("noted");b.setAttribute("aria-label",name+" "+i+(lk?", locked":""));
+   b.onclick=()=>tap(d,b);sec.lastChild.appendChild(b)}
+  c.appendChild(sec)}wise(now);c.append(PAD,WIS);hello()}
+let visits=[];try{visits=JSON.parse(localStorage.getItem("pupVisits"))||[]}catch(e){}
+function streaks(){const V=new Set(visits),today=dayNo(realNow());let now=0,best=0,run=0,prev;
+ for(let x=V.has(today)?today:today-1;V.has(x);x--)now++;
+ [...V].sort((a,b)=>a-b).forEach(x=>{run=x-1===prev?run+1:1;prev=x;best=Math.max(best,run)});
+ const S=new Set(seen.map(k=>{const [y,m,d]=k.split("-");return dayNo(new Date(y,m-1,d))}));let ch=0;
+ for(let w=0;w<52;w++)if([0,1,2,3,4,5,6].every(i=>S.has(w*7+i)))ch++;
+ return{now,best,ch}}
+const CHEERS={3:"3 days in a row! 🐾",7:"A whole week together! 🦴",30:"30 days! Best friends. ❤️",100:"100 days! What a good team. 🏅",365:"A full year, every day! 🏆"};
+function visit(d){const n=dayNo(d);if(key(d)!==key(realNow())||visits.includes(n))return;visits.push(n);if(!TEST)try{localStorage.setItem("pupVisits",JSON.stringify(visits))}catch(e){}
+ const c=CHEERS[streaks().now];if(c)say(c)}
+let notes={};try{notes=JSON.parse(localStorage.getItem("pupNotes"))||{}}catch(e){}
+function saveNote(k,v,msg){if(v.trim())notes[k]=v;else delete notes[k];try{localStorage.setItem("pupNotes",JSON.stringify(notes));msg.textContent="Saved"}catch(e){msg.textContent="Couldn’t save on this device"}}
+let laterKey;
+$("note").oninput=()=>saveNote(key(view),$("note").value,$("noteMsg"));
+$("laterNote").oninput=()=>saveNote(laterKey,$("laterNote").value,$("laterMsg"));
+$("later").onclose=()=>build();
+function remind(d){laterKey=key(d);$("laterTitle").textContent="🔒 "+d.toLocaleDateString("en-US",{month:"long",day:"numeric"})+" is still locked. Leave a note for then?";$("laterNote").value=notes[laterKey]||"";$("laterMsg").textContent="";$("later").showModal()}
+const WISE=["Every walk is the best walk.","Nap in the sunniest spot you can find.","Greet the people you love like they’ve been gone for years.","If it smells interesting, it probably is.","A stick is a good gift. A bigger stick is a better one.","Be loyal. Be goofy. Be home for dinner.","Sometimes the best answer is a long, slow stretch.","Puddles are for jumping in.","Tails are for wagging. Use yours often.","Bark when it matters. Cuddle when it doesn’t.","Fresh air does a lot of good.","Share your snacks. Forgive fast.","Take the scenic route and sniff everything on it.","Rest is part of the adventure.","A good friend notices when you’re sad.","Today is a great day for fetch.","Dig a little. You never know what you’ll find.","Not every squirrel needs catching.","Be brave enough to say hello.","Chase what you love, then bring it back to someone you love.","A wagging tail says it all.", "Sit. Stay. Then run like you mean it.", "Chew on the good stuff and bury the rest.", "Muddy paws mean a day well spent.", "Check every corner of the yard. Something wonderful is hiding there.", "Ears up, heart open.", "Be as happy about the small things as you are about the big ones.", "Even a short walk can change your whole day.", "A warm lap beats a fancy bed.", "Listen with your whole head, tilted a little.", "Don’t hold a grudge. Hold a stick.", "The best treats are the ones you share.", "When you can’t find the words, lean on someone.", "Roll in the grass at least once a week.", "Be there at the door when someone comes home.", "Ask for what you need. Politely, with big eyes.", "A good bark is better than a long argument.", "Cold nose, warm heart.", "Follow your nose, but come when you’re called.", "Stay close on the way home.", "Drink water. Play. Drink more water.", "Some days are for zoomies.", "Some days are for naps. Both are fine.", "Wiggle first, ask questions later.", "Don’t waste a sunbeam.", "The mailbox is not your enemy, but it’s worth a bark.", "Be a good listener and an even better snuggler.", "The couch is better after a long walk.", "Greet every new day with a stretch.", "Love loudly.", "A leash is just a way of walking together.", "Practice patience: sit by the kitchen and wait.", "Even the smallest friend deserves a sniff hello.", "Be brave in the bath, brave at the vet, brave everywhere.", "Dig deep, but not in the flower bed.", "Fresh snow is meant to be tasted.", "Rainy days are for puddles, and for naps after.", "Leaves are best when they crunch.", "Every car ride is an adventure with the window down.", "If you’re not sure, wag.", "A day without a walk is a day with extra energy.", "Take your time at the good smells.", "Say thank you with your whole body.", "A friend is someone who shares the shade.", "Keep one ear open for the sound of the treat jar.", "A tired pup is a happy pup.", "Fetch the little joys.", "You’re never too old for a game of chase.", "Be gentle with the small ones.", "Guard your people, and your sandwiches.", "Some secrets are best kept buried.", "Run toward the people you love.", "Today’s mud is tomorrow’s bath, so enjoy it.", "Wait patiently. The ball will come back.", "Every sunrise is a chance to start the walk over.", "Sit by the window and watch the world go by.", "Great adventures start with an open gate.", "Be quick to forgive and slow to chew the furniture.", "A pat on the head is worth a thousand words.", "Don’t worry about tomorrow. Dinner is at five.", "Join the pack when someone calls.", "Do a little circle before you settle down.", "Be as excited about homecomings as you are about walks.", "Your best friend is just a bark away.", "Look back and wait for the slow ones.", "Keep your promises, and your toys.", "Hope is the sound of a leash coming off the hook.", "Take the long way home.", "Sniff the roses. Then the neighbor’s roses.", "A little mischief is good for the soul.", "Be curious about everything with four legs, and most with two.", "Tell the truth with your tail.", "Even the biggest dog fits in a small lap if he believes.", "No day is complete without a scratch behind the ears.", "Take joy in the doorbell.", "Be the first to say hello.", "Sleep like nobody’s watching.", "Count your blessings, then count your bones.", "Hug with your whole weight.", "A pup is proof that love comes with paws."];
+const VERSES=[["Psalm 145:8-9", "The LORD is gracious, and full of compassion; slow to anger, and of great mercy. The LORD is good to all: and his tender mercies are over all his works."], ["Mark 2:17", "When Jesus heard it , he saith unto them, They that are whole have no need of the physician, but they that are sick: I came not to call the righteous, but sinners to repentance."], ["Romans 8:28", "And we know that all things work together for good to them that love God, to them who are the called according to his purpose."], ["Isaiah 53:6", "All we like sheep have gone astray; we have turned every one to his own way; and the LORD hath laid on him the iniquity of us all."], ["Genesis 1:31", "And God saw every thing that he had made, and, behold, it was very good. And the evening and the morning were the sixth day."], ["Micah 6:8", "He hath shewed thee, O man, what is good; and what doth the LORD require of thee, but to do justly, and to love mercy, and to walk humbly with thy God?"], ["1 Peter 5:7", "Casting all your care upon him; for he careth for you."], ["Ecclesiastes 4:9-10", "Two are better than one; because they have a good reward for their labour. For if they fall, the one will lift up his fellow: but woe to him that is alone when he falleth; for he hath not another to help him up."], ["Isaiah 12:2", "Behold, God is my salvation; I will trust, and not be afraid: for the LORD JEHOVAH is my strength and my song; he also is become my salvation."], ["Galatians 6:9", "And let us not be weary in well doing: for in due season we shall reap, if we faint not."], ["Hebrews 12:2", "Looking unto Jesus the author and finisher of our faith; who for the joy that was set before him endured the cross, despising the shame, and is set down at the right hand of the throne of God."], ["2 Corinthians 9:7", "Every man according as he purposeth in his heart, so let him give ; not grudgingly, or of necessity: for God loveth a cheerful giver."], ["Psalm 119:105", "Thy word is a lamp unto my feet, and a light unto my path."], ["Romans 4:7-8", "Saying , Blessed are they whose iniquities are forgiven, and whose sins are covered. Blessed is the man to whom the Lord will not impute sin."], ["Lamentations 3:22-23", "It is of the LORD’s mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness."], ["1 Corinthians 13:13", "And now abideth faith, hope, charity, these three; but the greatest of these is charity."], ["2 Timothy 1:7", "For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind."], ["Revelation 3:20", "Behold, I stand at the door, and knock: if any man hear my voice, and open the door, I will come in to him, and will sup with him, and he with me."], ["Psalm 23:1-3", "The LORD is my shepherd; I shall not want. He maketh me to lie down in green pastures: he leadeth me beside the still waters. He restoreth my soul: he leadeth me in the paths of righteousness for his name’s sake."], ["Exodus 20:12", "Honour thy father and thy mother: that thy days may be long upon the land which the LORD thy God giveth thee."], ["Jeremiah 29:11", "For I know the thoughts that I think toward you, saith the LORD , thoughts of peace, and not of evil, to give you an expected end."], ["James 2:10", "For whosoever shall keep the whole law, and yet offend in one point , he is guilty of all."], ["Philippians 4:13", "I can do all things through Christ which strengtheneth me."], ["Luke 15:7", "I say unto you, that likewise joy shall be in heaven over one sinner that repenteth, more than over ninety and nine just persons, which need no repentance."], ["Psalm 46:1", "God is our refuge and strength, a very present help in trouble."], ["Acts 2:38", "Then Peter said unto them, Repent, and be baptized every one of you in the name of Jesus Christ for the remission of sins, and ye shall receive the gift of the Holy Ghost."], ["Psalm 139:14", "I will praise thee; for I am fearfully and wonderfully made: marvellous are thy works; and that my soul knoweth right well."], ["Job 19:25", "For I know that my redeemer liveth, and that he shall stand at the latter day upon the earth."], ["Romans 12:2", "And be not conformed to this world: but be ye transformed by the renewing of your mind, that ye may prove what is that good, and acceptable, and perfect, will of God."], ["James 1:17", "Every good gift and every perfect gift is from above, and cometh down from the Father of lights, with whom is no variableness, neither shadow of turning."], ["John 1:14", "And the Word was made flesh, and dwelt among us, (and we beheld his glory, the glory as of the only begotten of the Father,) full of grace and truth."], ["Romans 10:17", "So then faith cometh by hearing, and hearing by the word of God."], ["Isaiah 26:3", "Thou wilt keep him in perfect peace, whose mind is stayed on thee: because he trusteth in thee."], ["Psalm 136:1", "O give thanks unto the LORD ; for he is good: for his mercy endureth for ever."], ["Ephesians 2:4-5", "But God, who is rich in mercy, for his great love wherewith he loved us, Even when we were dead in sins, hath quickened us together with Christ, (by grace ye are saved;)"], ["Psalm 56:3", "What time I am afraid, I will trust in thee."], ["1 John 3:1", "Behold, what manner of love the Father hath bestowed upon us, that we should be called the sons of God: therefore the world knoweth us not, because it knew him not."], ["Isaiah 40:8", "The grass withereth, the flower fadeth: but the word of our God shall stand for ever."], ["2 Peter 3:9", "The Lord is not slack concerning his promise, as some men count slackness; but is longsuffering to us-ward, not willing that any should perish, but that all should come to repentance."], ["Colossians 1:13-14", "Who hath delivered us from the power of darkness, and hath translated us into the kingdom of his dear Son: In whom we have redemption through his blood, even the forgiveness of sins."], ["Psalm 51:1-2", "Have mercy upon me, O God, according to thy lovingkindness: according unto the multitude of thy tender mercies blot out my transgressions. Wash me throughly from mine iniquity, and cleanse me from my sin."], ["John 3:16", "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life."], ["John 15:13", "Greater love hath no man than this, that a man lay down his life for his friends."], ["Romans 3:23", "For all have sinned, and come short of the glory of God."], ["Romans 3:10-12", "As it is written, There is none righteous, no, not one: There is none that understandeth, there is none that seeketh after God. They are all gone out of the way, they are together become unprofitable; there is none that doeth good, no, not one."], ["Proverbs 12:25", "Heaviness in the heart of man maketh it stoop: but a good word maketh it glad."], ["John 1:29", "The next day John seeth Jesus coming unto him, and saith, Behold the Lamb of God, which taketh away the sin of the world."], ["Romans 8:1", "There is therefore now no condemnation to them which are in Christ Jesus, who walk not after the flesh, but after the Spirit."], ["Psalm 19:1", "The heavens declare the glory of God; and the firmament sheweth his handywork."], ["Isaiah 1:18", "Come now, and let us reason together, saith the LORD : though your sins be as scarlet, they shall be as white as snow; though they be red like crimson, they shall be as wool."], ["1 Timothy 1:15", "This is a faithful saying, and worthy of all acceptation, that Christ Jesus came into the world to save sinners; of whom I am chief."], ["2 Corinthians 12:9", "And he said unto me, My grace is sufficient for thee: for my strength is made perfect in weakness. Most gladly therefore will I rather glory in my infirmities, that the power of Christ may rest upon me."], ["Jeremiah 17:9", "The heart is deceitful above all things , and desperately wicked: who can know it?"], ["Romans 10:13", "For whosoever shall call upon the name of the Lord shall be saved."], ["Acts 4:12", "Neither is there salvation in any other: for there is none other name under heaven given among men, whereby we must be saved."], ["Psalm 51:10", "Create in me a clean heart, O God; and renew a right spirit within me."], ["Lamentations 3:25", "The LORD is good unto them that wait for him, to the soul that seeketh him."], ["John 15:5", "I am the vine, ye are the branches: He that abideth in me, and I in him, the same bringeth forth much fruit: for without me ye can do nothing."], ["Hebrews 9:22", "And almost all things are by the law purged with blood; and without shedding of blood is no remission."], ["Ecclesiastes 7:20", "For there is not a just man upon earth, that doeth good, and sinneth not."], ["Zephaniah 3:17", "The LORD thy God in the midst of thee is mighty; he will save, he will rejoice over thee with joy; he will rest in his love, he will joy over thee with singing."], ["Matthew 22:37-39", "Jesus said unto him, Thou shalt love the Lord thy God with all thy heart, and with all thy soul, and with all thy mind. This is the first and great commandment. And the second is like unto it, Thou shalt love thy neighbour as thyself."], ["Psalm 130:3-4", "If thou, LORD , shouldest mark iniquities, O Lord, who shall stand? But there is forgiveness with thee, that thou mayest be feared."], ["Romans 5:6-8", "For when we were yet without strength, in due time Christ died for the ungodly. For scarcely for a righteous man will one die: yet peradventure for a good man some would even dare to die. But God commendeth his love toward us, in that, while we were yet sinners, Christ died for us."], ["Ephesians 1:7", "In whom we have redemption through his blood, the forgiveness of sins, according to the riches of his grace."], ["Luke 23:34", "Then said Jesus, Father, forgive them; for they know not what they do. And they parted his raiment, and cast lots."], ["1 John 1:8", "If we say that we have no sin, we deceive ourselves, and the truth is not in us."], ["Romans 5:1", "Therefore being justified by faith, we have peace with God through our Lord Jesus Christ."], ["Galatians 2:21", "I do not frustrate the grace of God: for if righteousness come by the law, then Christ is dead in vain."], ["Mark 10:45", "For even the Son of man came not to be ministered unto, but to minister, and to give his life a ransom for many."], ["Colossians 3:23", "And whatsoever ye do, do it heartily, as to the Lord, and not unto men."], ["Acts 16:31", "And they said, Believe on the Lord Jesus Christ, and thou shalt be saved, and thy house."], ["2 Corinthians 4:18", "While we look not at the things which are seen, but at the things which are not seen: for the things which are seen are temporal; but the things which are not seen are eternal."], ["Ephesians 4:32", "And be ye kind one to another, tenderhearted, forgiving one another, even as God for Christ’s sake hath forgiven you."], ["2 Corinthians 5:21", "For he hath made him to be sin for us, who knew no sin; that we might be made the righteousness of God in him."], ["Matthew 5:16", "Let your light so shine before men, that they may see your good works, and glorify your Father which is in heaven."], ["Philippians 4:6-7", "Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God. And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus."], ["Luke 12:6-7", "Are not five sparrows sold for two farthings, and not one of them is forgotten before God? But even the very hairs of your head are all numbered. Fear not therefore: ye are of more value than many sparrows."], ["Ephesians 3:17-19", "That Christ may dwell in your hearts by faith; that ye, being rooted and grounded in love, May be able to comprehend with all saints what is the breadth, and length, and depth, and height; And to know the love of Christ, which passeth knowledge, that ye might be filled with all the fulness of God."], ["Proverbs 15:1", "A soft answer turneth away wrath: but grievous words stir up anger."], ["Hosea 6:6", "For I desired mercy, and not sacrifice; and the knowledge of God more than burnt offerings."], ["John 19:30", "When Jesus therefore had received the vinegar, he said, It is finished: and he bowed his head, and gave up the ghost."], ["Matthew 1:21", "And she shall bring forth a son, and thou shalt call his name JESUS: for he shall save his people from their sins."], ["Leviticus 19:18", "Thou shalt not avenge, nor bear any grudge against the children of thy people, but thou shalt love thy neighbour as thyself: I am the LORD ."], ["Jeremiah 31:34", "And they shall teach no more every man his neighbour, and every man his brother, saying, Know the LORD : for they shall all know me, from the least of them unto the greatest of them, saith the LORD : for I will forgive their iniquity, and I will remember their sin no more."], ["Isaiah 41:10", "Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness."], ["Colossians 2:13-14", "And you, being dead in your sins and the uncircumcision of your flesh, hath he quickened together with him, having forgiven you all trespasses; Blotting out the handwriting of ordinances that was against us, which was contrary to us, and took it out of the way, nailing it to his cross."], ["1 John 4:9-10", "In this was manifested the love of God toward us, because that God sent his only begotten Son into the world, that we might live through him. Herein is love, not that we loved God, but that he loved us, and sent his Son to be the propitiation for our sins."], ["Romans 6:14", "For sin shall not have dominion over you: for ye are not under the law, but under grace."], ["Titus 3:5", "Not by works of righteousness which we have done, but according to his mercy he saved us, by the washing of regeneration, and renewing of the Holy Ghost."], ["Isaiah 64:6", "But we are all as an unclean thing , and all our righteousnesses are as filthy rags; and we all do fade as a leaf; and our iniquities, like the wind, have taken us away."], ["Ecclesiastes 3:1", "To every thing there is a season, and a time to every purpose under the heaven."], ["Luke 5:31-32", "And Jesus answering said unto them, They that are whole need not a physician; but they that are sick. I came not to call the righteous, but sinners to repentance."], ["John 8:36", "If the Son therefore shall make you free, ye shall be free indeed."], ["John 13:34", "A new commandment I give unto you, That ye love one another; as I have loved you, that ye also love one another."], ["Revelation 22:20", "He which testifieth these things saith, Surely I come quickly. Amen. Even so, come, Lord Jesus."], ["Nahum 1:7", "The LORD is good, a strong hold in the day of trouble; and he knoweth them that trust in him."], ["1 Corinthians 1:18", "For the preaching of the cross is to them that perish foolishness; but unto us which are saved it is the power of God."], ["Hebrews 10:17-18", "And their sins and iniquities will I remember no more. Now where remission of these is, there is no more offering for sin."], ["John 10:10", "The thief cometh not, but for to steal, and to kill, and to destroy: I am come that they might have life, and that they might have it more abundantly."], ["Psalm 121:1-2", "I will lift up mine eyes unto the hills, from whence cometh my help. My help cometh from the LORD , which made heaven and earth."], ["Proverbs 27:17", "Iron sharpeneth iron; so a man sharpeneth the countenance of his friend."], ["Matthew 5:3", "Blessed are the poor in spirit: for theirs is the kingdom of heaven."], ["John 16:33", "These things I have spoken unto you, that in me ye might have peace. In the world ye shall have tribulation: but be of good cheer; I have overcome the world."], ["Matthew 26:28", "For this is my blood of the new testament, which is shed for many for the remission of sins."], ["Proverbs 9:10", "The fear of the LORD is the beginning of wisdom: and the knowledge of the holy is understanding."], ["Proverbs 28:13", "He that covereth his sins shall not prosper: but whoso confesseth and forsaketh them shall have mercy."], ["Hebrews 11:1", "Now faith is the substance of things hoped for, the evidence of things not seen."], ["Hebrews 8:12", "For I will be merciful to their unrighteousness, and their sins and their iniquities will I remember no more."], ["Psalm 27:1", "The LORD is my light and my salvation; whom shall I fear? the LORD is the strength of my life; of whom shall I be afraid?"], ["Proverbs 18:24", "A man that hath friends must shew himself friendly: and there is a friend that sticketh closer than a brother."], ["Exodus 20:3", "Thou shalt have no other gods before me."], ["Galatians 3:13", "Christ hath redeemed us from the curse of the law, being made a curse for us: for it is written, Cursed is every one that hangeth on a tree."], ["Matthew 9:13", "But go ye and learn what that meaneth, I will have mercy, and not sacrifice: for I am not come to call the righteous, but sinners to repentance."], ["1 Peter 2:9", "But ye are a chosen generation, a royal priesthood, an holy nation, a peculiar people; that ye should shew forth the praises of him who hath called you out of darkness into his marvellous light."], ["Isaiah 43:25", "I, even I, am he that blotteth out thy transgressions for mine own sake, and will not remember thy sins."], ["1 Peter 3:18", "For Christ also hath once suffered for sins, the just for the unjust, that he might bring us to God, being put to death in the flesh, but quickened by the Spirit."], ["1 John 2:1-2", "My little children, these things write I unto you, that ye sin not. And if any man sin, we have an advocate with the Father, Jesus Christ the righteous: And he is the propitiation for our sins: and not for ours only, but also for the sins of the whole world."], ["Matthew 11:28", "Come unto me, all ye that labour and are heavy laden, and I will give you rest."], ["1 Thessalonians 5:16-18", "Rejoice evermore. Pray without ceasing. In every thing give thanks: for this is the will of God in Christ Jesus concerning you."], ["1 John 4:19", "We love him, because he first loved us."], ["Romans 4:25", "Who was delivered for our offences, and was raised again for our justification."], ["Ephesians 6:10", "Finally, my brethren, be strong in the Lord, and in the power of his might."], ["Galatians 2:20", "I am crucified with Christ: nevertheless I live; yet not I, but Christ liveth in me: and the life which I now live in the flesh I live by the faith of the Son of God, who loved me, and gave himself for me."], ["John 5:24", "Verily, verily, I say unto you, He that heareth my word, and believeth on him that sent me, hath everlasting life, and shall not come into condemnation; but is passed from death unto life."], ["Romans 10:9", "That if thou shalt confess with thy mouth the Lord Jesus, and shalt believe in thine heart that God hath raised him from the dead, thou shalt be saved."], ["1 John 4:18", "There is no fear in love; but perfect love casteth out fear: because fear hath torment. He that feareth is not made perfect in love."], ["Romans 6:23", "For the wages of sin is death; but the gift of God is eternal life through Jesus Christ our Lord."], ["Proverbs 18:10", "The name of the LORD is a strong tower: the righteous runneth into it, and is safe."], ["Proverbs 16:3", "Commit thy works unto the LORD , and thy thoughts shall be established."], ["Hebrews 10:23", "Let us hold fast the profession of our faith without wavering; (for he is faithful that promised;)"], ["Acts 3:19", "Repent ye therefore, and be converted, that your sins may be blotted out, when the times of refreshing shall come from the presence of the Lord."], ["Psalm 51:5", "Behold, I was shapen in iniquity; and in sin did my mother conceive me."], ["Ezekiel 36:26", "A new heart also will I give you, and a new spirit will I put within you: and I will take away the stony heart out of your flesh, and I will give you an heart of flesh."], ["Isaiah 44:22", "I have blotted out, as a thick cloud, thy transgressions, and, as a cloud, thy sins: return unto me; for I have redeemed thee."], ["1 John 1:9", "If we confess our sins, he is faithful and just to forgive us our sins, and to cleanse us from all unrighteousness."], ["Psalm 32:5", "I acknowledged my sin unto thee, and mine iniquity have I not hid. I said, I will confess my transgressions unto the LORD ; and thou forgavest the iniquity of my sin. Selah."], ["Romans 15:13", "Now the God of hope fill you with all joy and peace in believing, that ye may abound in hope, through the power of the Holy Ghost."], ["Psalm 107:1", "O give thanks unto the LORD , for he is good: for his mercy endureth for ever."], ["Isaiah 55:7", "Let the wicked forsake his way, and the unrighteous man his thoughts: and let him return unto the LORD , and he will have mercy upon him; and to our God, for he will abundantly pardon."], ["Romans 5:8", "But God commendeth his love toward us, in that, while we were yet sinners, Christ died for us."], ["Colossians 3:13", "Forbearing one another, and forgiving one another, if any man have a quarrel against any: even as Christ forgave you, so also do ye."], ["Romans 12:12", "Rejoicing in hope; patient in tribulation; continuing instant in prayer."], ["Psalm 118:24", "This is the day which the LORD hath made; we will rejoice and be glad in it."], ["Psalm 103:2-3", "Bless the LORD , O my soul, and forget not all his benefits: Who forgiveth all thine iniquities; who healeth all thy diseases."], ["Matthew 18:21-22", "Then came Peter to him, and said, Lord, how oft shall my brother sin against me, and I forgive him? till seven times? Jesus saith unto him, I say not unto thee, Until seven times: but, Until seventy times seven."], ["Psalm 150:6", "Let every thing that hath breath praise the LORD . Praise ye the LORD ."], ["Isaiah 40:31", "But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint."], ["1 Peter 1:3", "Blessed be the God and Father of our Lord Jesus Christ, which according to his abundant mercy hath begotten us again unto a lively hope by the resurrection of Jesus Christ from the dead."], ["Romans 3:20", "Therefore by the deeds of the law there shall no flesh be justified in his sight: for by the law is the knowledge of sin."], ["Genesis 1:1", "In the beginning God created the heaven and the earth."], ["1 Corinthians 15:3-4", "For I delivered unto you first of all that which I also received, how that Christ died for our sins according to the scriptures; And that he was buried, and that he rose again the third day according to the scriptures."], ["Matthew 6:34", "Take therefore no thought for the morrow: for the morrow shall take thought for the things of itself. Sufficient unto the day is the evil thereof."], ["Psalm 32:1-2", "Blessed is he whose transgression is forgiven, whose sin is covered. Blessed is the man unto whom the LORD imputeth not iniquity, and in whose spirit there is no guile."], ["Isaiah 43:1", "But now thus saith the LORD that created thee, O Jacob, and he that formed thee, O Israel, Fear not: for I have redeemed thee, I have called thee by thy name; thou art mine."], ["Luke 24:46-47", "And said unto them, Thus it is written, and thus it behoved Christ to suffer, and to rise from the dead the third day: And that repentance and remission of sins should be preached in his name among all nations, beginning at Jerusalem."], ["Matthew 11:29-30", "Take my yoke upon you, and learn of me; for I am meek and lowly in heart: and ye shall find rest unto your souls. For my yoke is easy, and my burden is light."], ["Matthew 6:26", "Behold the fowls of the air: for they sow not, neither do they reap, nor gather into barns; yet your heavenly Father feedeth them. Are ye not much better than they?"], ["Psalm 103:10-12", "He hath not dealt with us after our sins; nor rewarded us according to our iniquities. For as the heaven is high above the earth, so great is his mercy toward them that fear him. As far as the east is from the west, so far hath he removed our transgressions from us."], ["Proverbs 17:17", "A friend loveth at all times, and a brother is born for adversity."], ["2 Corinthians 5:19", "To wit, that God was in Christ, reconciling the world unto himself, not imputing their trespasses unto them; and hath committed unto us the word of reconciliation."], ["Psalm 46:10", "Be still, and know that I am God: I will be exalted among the heathen, I will be exalted in the earth."], ["John 6:37", "All that the Father giveth me shall come to me; and him that cometh to me I will in no wise cast out."], ["Deuteronomy 6:5", "And thou shalt love the LORD thy God with all thine heart, and with all thy soul, and with all thy might."], ["Galatians 5:1", "Stand fast therefore in the liberty wherewith Christ hath made us free, and be not entangled again with the yoke of bondage."], ["Micah 7:18-19", "Who is a God like unto thee, that pardoneth iniquity, and passeth by the transgression of the remnant of his heritage? he retaineth not his anger for ever, because he delighteth in mercy. He will turn again, he will have compassion upon us; he will subdue our iniquities; and thou wilt cast all their sins into the depths of the sea."], ["Philippians 1:6", "Being confident of this very thing, that he which hath begun a good work in you will perform it until the day of Jesus Christ."], ["John 3:17", "For God sent not his Son into the world to condemn the world; but that the world through him might be saved."], ["Luke 19:10", "For the Son of man is come to seek and to save that which was lost."], ["Psalm 34:18", "The LORD is nigh unto them that are of a broken heart; and saveth such as be of a contrite spirit."], ["Romans 8:38-39", "For I am persuaded, that neither death, nor life, nor angels, nor principalities, nor powers, nor things present, nor things to come, Nor height, nor depth, nor any other creature, shall be able to separate us from the love of God, which is in Christ Jesus our Lord."], ["Luke 18:13", "And the publican, standing afar off, would not lift up so much as his eyes unto heaven, but smote upon his breast, saying, God be merciful to me a sinner."], ["Psalm 23:4", "Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me."], ["Matthew 6:12", "And forgive us our debts, as we forgive our debtors."], ["Titus 2:11", "For the grace of God that bringeth salvation hath appeared to all men."], ["John 14:6", "Jesus saith unto him, I am the way, the truth, and the life: no man cometh unto the Father, but by me."], ["John 10:27-28", "My sheep hear my voice, and I know them, and they follow me: And I give unto them eternal life; and they shall never perish, neither shall any man pluck them out of my hand."], ["Romans 8:31-32", "What shall we then say to these things? If God be for us, who can be against us? He that spared not his own Son, but delivered him up for us all, how shall he not with him also freely give us all things?"], ["1 Peter 2:24", "Who his own self bare our sins in his own body on the tree, that we, being dead to sins, should live unto righteousness: by whose stripes ye were healed."], ["Proverbs 3:5-6", "Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths."], ["Matthew 28:20", "Teaching them to observe all things whatsoever I have commanded you: and, lo, I am with you alway, even unto the end of the world. Amen."], ["Psalm 90:12", "So teach us to number our days, that we may apply our hearts unto wisdom."], ["Hebrews 7:25", "Wherefore he is able also to save them to the uttermost that come unto God by him, seeing he ever liveth to make intercession for them."], ["2 Corinthians 5:17", "Therefore if any man be in Christ, he is a new creature: old things are passed away; behold, all things are become new."], ["Galatians 3:24", "Wherefore the law was our schoolmaster to bring us unto Christ, that we might be justified by faith."], ["Hebrews 13:8", "Jesus Christ the same yesterday, and to day, and for ever."], ["John 11:25-26", "Jesus said unto her, I am the resurrection, and the life: he that believeth in me, though he were dead, yet shall he live: And whosoever liveth and believeth in me shall never die. Believest thou this?"], ["Numbers 6:24-26", "The LORD bless thee, and keep thee: The LORD make his face shine upon thee, and be gracious unto thee: The LORD lift up his countenance upon thee, and give thee peace."], ["Galatians 5:22-23", "But the fruit of the Spirit is love, joy, peace, longsuffering, gentleness, goodness, faith, Meekness, temperance: against such there is no law."], ["Romans 5:20", "Moreover the law entered, that the offence might abound. But where sin abounded, grace did much more abound."], ["Philippians 4:8", "Finally, brethren, whatsoever things are true, whatsoever things are honest, whatsoever things are just, whatsoever things are pure, whatsoever things are lovely, whatsoever things are of good report; if there be any virtue, and if there be any praise, think on these things."], ["Psalm 143:2", "And enter not into judgment with thy servant: for in thy sight shall no man living be justified."], ["Hebrews 4:15-16", "For we have not an high priest which cannot be touched with the feeling of our infirmities; but was in all points tempted like as we are, yet without sin. Let us therefore come boldly unto the throne of grace, that we may obtain mercy, and find grace to help in time of need."], ["1 Corinthians 15:55-57", "O death, where is thy sting? O grave, where is thy victory? The sting of death is sin; and the strength of sin is the law. But thanks be to God, which giveth us the victory through our Lord Jesus Christ."], ["Romans 3:28", "Therefore we conclude that a man is justified by faith without the deeds of the law."], ["Joshua 1:9", "Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest."], ["John 14:27", "Peace I leave with you, my peace I give unto you: not as the world giveth, give I unto you. Let not your heart be troubled, neither let it be afraid."], ["Romans 8:18", "For I reckon that the sufferings of this present time are not worthy to be compared with the glory which shall be revealed in us."], ["Matthew 6:33", "But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you."], ["Galatians 2:16", "Knowing that a man is not justified by the works of the law, but by the faith of Jesus Christ, even we have believed in Jesus Christ, that we might be justified by the faith of Christ, and not by the works of the law: for by the works of the law shall no flesh be justified."], ["James 1:5", "If any of you lack wisdom, let him ask of God, that giveth to all men liberally, and upbraideth not; and it shall be given him."], ["Matthew 7:7", "Ask, and it shall be given you; seek, and ye shall find; knock, and it shall be opened unto you."], ["John 6:35", "And Jesus said unto them, I am the bread of life: he that cometh to me shall never hunger; and he that believeth on me shall never thirst."], ["Revelation 21:4", "And God shall wipe away all tears from their eyes; and there shall be no more death, neither sorrow, nor crying, neither shall there be any more pain: for the former things are passed away."], ["Ephesians 2:8-9", "For by grace are ye saved through faith; and that not of yourselves: it is the gift of God: Not of works, lest any man should boast."], ["Romans 7:24-25", "O wretched man that I am! who shall deliver me from the body of this death? I thank God through Jesus Christ our Lord. So then with the mind I myself serve the law of God; but with the flesh the law of sin."], ["Psalm 34:8", "O taste and see that the LORD is good: blessed is the man that trusteth in him."], ["Isaiah 53:5", "But he was wounded for our transgressions, he was bruised for our iniquities: the chastisement of our peace was upon him; and with his stripes we are healed."]],SPECIAL={"Luke 2:10-11": "And the angel said unto them, Fear not: for, behold, I bring you good tidings of great joy, which shall be to all people. For unto you is born this day in the city of David a Saviour, which is Christ the Lord.", "Luke 2:11": "For unto you is born this day in the city of David a Saviour, which is Christ the Lord.", "Isaiah 53:5": "But he was wounded for our transgressions, he was bruised for our iniquities: the chastisement of our peace was upon him; and with his stripes we are healed.", "Matthew 28:6": "He is not here: for he is risen, as he said. Come, see the place where the Lord lay.", "Romans 3:28": "Therefore we conclude that a man is justified by faith without the deeds of the law.", "John 3:16": "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life."};
+let pad=[];try{pad=JSON.parse(localStorage.getItem("pupPad"))||[]}catch(e){}
+const storePad=()=>{try{localStorage.setItem("pupPad",JSON.stringify(pad))}catch(e){}};
+const box=(t,h)=>{const m=document.createElement("section");m.className="month mod";m.innerHTML="<h2>"+t+"</h2>"+h;return m};
+const PAD=box("Notepad 📝","<button class=\"dev\" id=\"newNote\">+ New note</button><ul></ul>");
+const lines=t=>t.split("\n").map(x=>x.trim()).filter(Boolean);
+const armDelete=(b,go)=>{b.onclick=()=>{if(b.dataset.arm){go();return}b.dataset.arm=1;const o=b.textContent;b.textContent="Delete?";b.classList.add("arm");setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent=o;b.classList.remove("arm")}},3000)}};
+function paintPad(){const ul=PAD.querySelector("ul");ul.innerHTML="";
+ pad.forEach(n=>{const L=lines(n.t),li=document.createElement("li"),o=document.createElement("button"),x=document.createElement("button");
+  o.className="open";o.innerHTML="<b></b><small></small>";o.firstChild.textContent=L[0]||"Untitled note";o.lastChild.textContent=L.slice(1).join(" · ");o.onclick=()=>openNote(n);
+  x.textContent="×";x.className="x";x.setAttribute("aria-label","Delete note");armDelete(x,()=>{pad=pad.filter(p=>p!==n);storePad();paintPad()});li.append(o,x);ul.append(li)});
+ if(!pad.length)ul.innerHTML="<li class=\"empty\">No notes yet. Try “Grocery list” or “Dr appt”.</li>"}
+let cur;const ta=()=>$("padText");
+function openNote(n){cur=n;ta().value=n.t;$("padDel").textContent="Delete";$("padDel").classList.remove("arm");delete $("padDel").dataset.arm;$("padDlg").showModal();$("padDlg").scrollTop=0;if(!n.t)ta().focus()}
+PAD.querySelector("button").onclick=()=>{if(pad.length>=30){say("That’s 30 notes. Delete one to add more.");return}const n={t:"",u:Date.now()};pad.push(n);openNote(n)};
+ta().oninput=()=>{cur.t=ta().value;cur.u=Date.now();storePad()};
+$("padDlg").onclose=()=>{if(cur&&!cur.t.trim())pad=pad.filter(p=>p!==cur);storePad();paintPad()};
+armDelete($("padDel"),()=>{cur.t="";$("padDlg").close()});
+$("padAdd").onclick=()=>{const t=ta();t.value+=(t.value&&!t.value.endsWith("\n")?"\n":"")+"☐ ";t.focus();t.oninput()};
+$("padTick").onclick=()=>{const t=ta(),v=t.value,p=t.selectionStart,a=v.lastIndexOf("\n",p-1)+1,m=v.slice(a).match(/^[☐☑]/);if(!m){say("Put the cursor on a ☐ line first.");return}
+ t.value=v.slice(0,a)+(m[0]==="☐"?"☑":"☐")+v.slice(a+1);t.setSelectionRange(p,p);t.oninput()};
+paintPad();
+const WIS=box("Daily Wisdom 🐾","<p class=\"wise\"></p><hr><p class=\"verse\"></p><p class=\"ref\"></p>");
+const wise=now=>{const n=dayNo(now),md=(now.getMonth()+1)*100+now.getDate(),sp=md===1225?"Luke 2:10-11":md===1031?"Romans 3:28":key(now)==="2027-3-26"?"Isaiah 53:5":key(now)==="2027-3-28"?"Matthew 28:6":null,
+ p=WISE[(n%WISE.length+WISE.length)%WISE.length],v=sp?[sp,SPECIAL[sp]]:VERSES[(n%VERSES.length+VERSES.length)%VERSES.length];
+ WIS.querySelector(".wise").textContent="🐾 “"+p+"”";WIS.querySelector(".verse").textContent=v[1];WIS.querySelector(".ref").textContent="— "+v[0]+" (KJV)"};
+function hello(){const t=realNow(),ok=t>=first()&&t<=END,n=seen.length;$("goToday").hidden=!ok;$("goToday").textContent=seen.includes(key(t))?"Visit the pup again 🐾":"See what the pup is up to today 🐾";
+ const k=streaks();$("count").textContent=ok?[k.now?"🔥 "+k.now+"-day streak":"A new streak starts today",k.best>k.now?"Best: "+k.best:"",k.ch?"📖 "+k.ch+(k.ch>1?" chapters":" chapter")+" complete":""].filter(Boolean).join(" · "):t<START?"The pup arrives in "+Math.round((START-t)/864e5)+" days":""}
+$("goToday").onclick=()=>{history.pushState({day:1},"");openDay(realNow())};
+function tap(d,b){if(locked(d)){b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");setTimeout(()=>remind(d),400);return}
+ const fresh=!seen.includes(key(d)),go=()=>{history.pushState({day:1},"");openDay(d)};
+ if(fresh&&!matchMedia("(prefers-reduced-motion:reduce)").matches){b.classList.add("opening");setTimeout(go,550)}else go()}
+let back=0;
+function showDay(){$("hello").hidden=true;back=back||scrollY;$("cal").hidden=true;$("day").hidden=false;scrollTo(0,0)}
+function openDay(d){view=new Date(d);live=key(d)===key(realNow());slot=slotOf(new Date().getHours());mark(d);showDay();draw();visit(d)}
+function showCal(){$("hello").hidden=false;stopPup();$("day").hidden=true;$("cal").hidden=false;build();scrollTo(0,back);back=0}
+addEventListener("popstate",showCal);
+function step(n){const d=new Date(view);d.setDate(d.getDate()+n);if(d>=first()&&d<=END&&!locked(d))openDay(d)}
+$("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);$("home").onclick=e=>{e.preventDefault();$("today").click();scrollTo(0,0)};
+$("today").onclick=()=>history.state?history.back():showCal();
+$("devLink").href=$("devBtn").href=DEVOTION;
+$("menuBtn").onclick=()=>{const p=$("menuPanel");p.hidden=!p.hidden;$("menuBtn").setAttribute("aria-expanded",!p.hidden)};
+$("openAbout").onclick=()=>{$("menuPanel").hidden=true;$("about").showModal();$("about").scrollTop=0};
+if(TEST){$("tb").hidden=false;$("tGo").onclick=()=>{view=new Date($("tDate").value+"T12:00");if(!(view>=first()&&view<=END))return;slot=+$("tSlot").value;live=true;showDay();draw()};$("tLock").onchange=showCal}
+build();
+if(Q.has("date")){const d=new Date(Q.get("date")+"T12:00");if(d>=first()&&d<=END&&!locked(d)){showDay();setNow()}}
+else{const t=realNow(),x=(t.getFullYear()-2026)*12+t.getMonth()-11;if(x>0)$("m"+Math.min(x,12)).scrollIntoView()}
+setInterval(()=>{if($("day").hidden){if(builtFor!==key(realNow()))build()}else if(live&&!Q.get("date")&&slotOf(new Date().getHours())!==slot){slot=slotOf(new Date().getHours());draw()}},60000);
+if(TEST){const t=new Date();$("tNow").textContent="Page clock: "+t.toLocaleString("en-US")+" ("+Intl.DateTimeFormat().resolvedOptions().timeZone+")";$("tSlot").value=slotOf(t.getHours())}
+</script>
 </body>
-
 </html>
